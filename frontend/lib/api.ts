@@ -1,6 +1,9 @@
 import type { SearchPayload, SearchResponse, ResultTypes, SearchResult } from './types';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE || 'http://localhost:8000/api';
+let API_BASE = process.env.NEXT_PUBLIC_API_BASE || 'http://localhost:8000/api';
+if (API_BASE && !API_BASE.startsWith('http://') && !API_BASE.startsWith('https://')) {
+  API_BASE = `https://${API_BASE}`;
+}
 
 export async function searchResults(classNum: number, payload: SearchPayload): Promise<SearchResponse> {
   const response = await fetch(`${API_BASE}/search/class${classNum}`, {
