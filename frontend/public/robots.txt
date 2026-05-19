@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://resultsahulat.vercel.app/sitemap.xml
