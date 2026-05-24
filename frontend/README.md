@@ -10,10 +10,11 @@ Next.js 16 frontend for the ResultSahulat board exam result finder. Built with R
 | React 19 | UI library |
 | TypeScript | Type safety |
 | Tailwind CSS v4 | Utility-first styling |
-| Radix UI Primitives | Accessible headless UI (Select, Dialog, Accordion, Carousel) |
+| Radix UI Primitives | Accessible headless UI (Select, Dialog, Accordion, Carousel, Drawer) |
 | Lucide React | Icon library |
 | Embla Carousel | Touch-optimized carousel |
 | html-to-image | Canvas-based result card PNG export |
+| vaul | Drawer primitive (bottom sheet for install prompt) |
 
 ## Project Structure
 
@@ -30,7 +31,9 @@ app/
 
 components/
 ├── Navbar.tsx              Fixed top nav, mobile drawer, marquee ticker
-├── Footer.tsx              Site footer with board links
+├── Footer.tsx              Site footer with board links, install branding
+├── InstallPrompt.tsx       Footer install branding (logo + Install button)
+├── InstallDrawer.tsx       Bottom drawer install prompt (appears after 5s)
 ├── BackToTop.tsx           Scroll-to-top button
 ├── ResultFinder.tsx        Core search form, SSE consumer, cache integration
 ├── ResultsTable.tsx        Sortable table with PDF export
@@ -71,6 +74,8 @@ lib/
 - **PDF export** — opens print dialog to save as PDF
 - **Social sharing** — Facebook, X, WhatsApp, LinkedIn, Telegram with clipboard copy
 - **Horizontal scroll card** — card maintains landscape layout on mobile
+- **PWA install drawer** — bottom sheet prompts install after 5s, hides when installed
+- **Footer install branding** — persistent app install banner in footer, auto-hides on installed PWA
 
 ## Environment Variables
 
@@ -93,4 +98,4 @@ pnpm lint         # ESLint check
 
 ## Version
 
-2.0.0
+2.1.0

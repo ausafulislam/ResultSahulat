@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useCallback } from 'react';
+import { useRef, useState } from 'react';
 import type { SearchResult } from '@/lib/types';
 import { normalizeResult, calcPercentage } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,6 @@ import {
   AlertDialogAction,
 } from '@/components/ui/alert-dialog';
 import Icon from '@/lib/icons';
-import PdfTipDialog from '@/components/PdfTipDialog';
 
 interface Props {
   result: SearchResult;
@@ -40,68 +39,6 @@ function getGradeInfo(pct: number) {
   return grades.find(g => pct >= g.min && pct <= g.max) || grades[grades.length - 1];
 }
 
-function buildPrintHtml(r: ReturnType<typeof normalizeResult>, pct: number, grade: (typeof grades)[number], classNum: number, hasInstitute: boolean, isPass: boolean, siteUrl: string) {
-  return `<!DOCTYPE html><html><head><title>Result Card - Class ${classNum}</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
-    *{margin:0;padding:0;box-sizing:border-box}
-    body{font-family:'Poppins',sans-serif;padding:15px;background:white;display:flex;flex-direction:column;align-items:center;min-height:100vh}
-    .wm{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:0.28;background:url('${siteUrl}/watermark.jpg') center/contain no-repeat;user-select:none}
-    .pc{max-width:750px;width:100%;background:white;border:2px solid #000;border-radius:5px;overflow:hidden;box-shadow:4px 4px 0 0 #000;margin:auto}
-    .ch{background:${isPass ? 'linear-gradient(135deg,#2D8F4F,#3DAF65,#5BC87D)' : 'linear-gradient(135deg,#CC3333,#E85555)'};padding:20px 30px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #000}
-    .cl{display:flex;align-items:center;gap:16px}
-    .cl .emoji{font-size:2.8rem;line-height:1}
-    .cl .ct h2{font-size:1.3rem;font-weight:700;color:#fff}
-    .cl .ct p{font-size:0.8rem;color:#fff;opacity:0.9;margin-top:2px}
-    .cr{text-align:right}
-    .cr .rb{display:inline-block;padding:6px 18px;background:rgba(255,255,255,0.2);border-radius:5px;font-size:0.9rem;font-weight:700;border:2px solid #000;color:#fff;margin-bottom:4px}
-    .cr .pctg{display:block;font-size:1.1rem;font-weight:700;color:#fff;margin-top:4px}
-    .qt{padding:14px 30px;background:#FFF3E0;border-bottom:2px solid #000;text-align:center;font-style:italic;font-size:0.82rem;color:#000;font-weight:500}
-    .mi{padding:18px 30px;background:white;border-bottom:2px solid #000;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
-    .mi .ii label{display:block;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;font-weight:700;color:#000}
-    .mi .ii .v{font-size:0.9rem;font-weight:500;color:#000}
-    .ms{padding:16px 30px;background:#F8FAFF;border-bottom:2px solid #000;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
-    .ms .mi2{text-align:center;padding:10px 18px;background:white;border-radius:5px;min-width:80px;border:2px solid #000}
-    .ms .mi2 label{display:block;font-size:0.6rem;text-transform:uppercase;margin-bottom:2px;font-weight:700;color:#000}
-    .ms .mi2 .mv{font-size:1.1rem;font-weight:700;color:#000}
-    .ms .hi .mv{color:#5A7EF2}
-    .ms .sep{font-size:1.2rem;font-weight:700;color:#000}
-    .ms .gb{display:inline-block;padding:5px 14px;background:#5A7EF2;color:#fff;border-radius:5px;font-size:1rem;font-weight:700;border:2px solid #000}
-    ${r.hasFailed ? `.fs{padding:12px 30px;background:#E85555;border-bottom:2px solid #000}.fs .fh{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:6px;font-size:0.85rem;color:#fff}.fs .fl{display:flex;flex-wrap:wrap;gap:6px}.fs .fl .fi2{padding:4px 10px;background:rgba(255,255,255,0.2);border-radius:5px;font-size:0.78rem;font-weight:500;color:#fff;border:2px solid #000}` : ''}
-    .cf{padding:12px 30px;background:white;text-align:center}
-    .cf .ft{font-size:0.72rem;color:#000}
-    @media print{body{padding:10px;background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pc{box-shadow:none}.wm{opacity:0.25}}
-  </style></head><body>
-    <div class="wm"></div>
-    <div class="pc">
-      <div class="ch">
-        <div class="cl">
-          <div class="emoji">${grade.emoji}</div>
-          <div class="ct"><h2>${grade.title}</h2><p>${grade.message}</p></div>
-        </div>
-        <div class="cr">
-          <div class="rb">${isPass ? 'PASS' : 'FAIL'} &mdash; Class ${classNum}</div>
-          <span class="pctg">${pct}%</span>
-        </div>
-      </div>
-      ${isPass ? `<div class="qt">${grade.quote}</div>` : ''}
-      <div class="mi">
-        <div class="ii"><label>Roll Number</label><div class="v">${r.rollNo}</div></div>
-        <div class="ii"><label>Student Name</label><div class="v">${r.studentName}</div></div>
-        <div class="ii"><label>Father\u2019s Name</label><div class="v">${r.fatherName}</div></div>
-        ${hasInstitute ? `<div class="ii"><label>Institute</label><div class="v">${r.instituteCode}</div></div>` : '<div class="ii"></div>'}
-      </div>
-      <div class="ms">
-        <div class="mi2"><label>Obtained</label><div class="mv">${r.obtMarks}</div></div>
-        <div class="sep">/</div>
-        <div class="mi2"><label>Total</label><div class="mv">${r.totalMarks}</div></div>
-        <div class="mi2 hi"><label>Percentage</label><div class="mv">${pct}%</div></div>
-        <div class="mi2"><label>Grade</label><div class="gb">${r.grade}</div></div>
-      </div>
-      ${r.hasFailed ? `<div class="fs"><div class="fh"><svg style="width:1rem;flex-shrink:0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>Failed Subjects</div><div class="fl"><span class="fi2">${r.failedSubjects}</span></div></div>` : ''}
-      <div class="cf"><p class="ft">ResultSahulat &mdash; Result Finder &bull; ${siteUrl.replace('https://','')}</p></div>
-    </div>
-  </body></html>`;
-}
-
 export default function IndividualResultCard({ result, classNum, hasInstitute }: Props) {
   const r = normalizeResult(result);
   const pct = parseFloat(calcPercentage(r.obtMarks, r.totalMarks));
@@ -109,9 +46,7 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
   const cardRef = useRef<HTMLDivElement>(null);
   const isPass = r.isPass;
   const [origin] = useState(() => typeof window !== 'undefined' ? window.location.origin : '');
-  const [showPdfTip, setShowPdfTip] = useState(false);
   const [showImageError, setShowImageError] = useState(false);
-  const [showPopupError, setShowPopupError] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const siteUrl = origin || '';
@@ -145,15 +80,6 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
       setShowImageError(true);
     }
   };
-
-  const doPrint = useCallback(() => {
-    setShowPdfTip(false);
-    const pw = window.open('', '_blank');
-    if (!pw) { setShowPopupError(true); return; }
-    pw.document.write(buildPrintHtml(r, pct, grade, classNum, hasInstitute, isPass, siteUrl));
-    pw.document.close();
-    setTimeout(() => pw.print(), 500);
-  }, [r, pct, grade, classNum, hasInstitute, isPass, siteUrl]);
 
   const shareText = `🎓 Check out my Class ${classNum} result (Roll No: ${r.rollNo}) on ResultSahulat!\n\n📊 Grade: ${r.grade}\n📈 Percentage: ${pct}%\n\nEasily search board exam results for BSEK & BIEK — fast, free, and reliable.\n\n#ResultSahulat #BoardResults #BSEK #BIEK #ExamResults #KarachiBoards #ResultFinder`;
   const encodedShareText = encodeURIComponent(shareText);
@@ -283,9 +209,6 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
           <Button onClick={handleSaveImage} size="lg">
             <Icon name="download" /> Save as Image
           </Button>
-          <Button onClick={() => setShowPdfTip(true)} variant="neutral" size="lg">
-            <Icon name="printer" /> Print PDF
-          </Button>
         </div>
 
         {/* Social Share */}
@@ -312,14 +235,6 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
         </div>
       </div>
 
-      <PdfTipDialog
-        open={showPdfTip}
-        onOpenChange={setShowPdfTip}
-        onContinue={doPrint}
-      >
-        When the print window opens, click on <strong>&quot;Destination&quot;</strong> and select <strong>&quot;Save as PDF&quot;</strong> to download.
-      </PdfTipDialog>
-
       {/* Image Save Error Dialog */}
       <AlertDialog open={showImageError} onOpenChange={setShowImageError}>
         <AlertDialogContent>
@@ -340,25 +255,6 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Popup Error Dialog */}
-      <AlertDialog open={showPopupError} onOpenChange={setShowPopupError}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <div className="w-14 h-14 mx-auto mb-2 bg-danger rounded-base flex items-center justify-center text-3xl text-main-foreground border-2 border-border">
-              <Icon name="alertTriangle" />
-            </div>
-            <AlertDialogTitle className="text-center text-lg">Popup Blocked</AlertDialogTitle>
-            <AlertDialogDescription className="text-center text-foreground/70 font-base text-sm">
-              Please allow popups in your browser settings to print the result card.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="sm:justify-center">
-            <AlertDialogAction asChild>
-              <Button onClick={() => setShowPopupError(false)}>OK</Button>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

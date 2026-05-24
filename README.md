@@ -24,6 +24,8 @@ A full-stack web application for searching and viewing board examination results
 - **Image export** — save individual result card as PNG with high DPI
 - **Social sharing** — share results on Facebook, X, WhatsApp, LinkedIn, Telegram with clipboard copy
 - **Responsive design** — mobile-first with carousels, horizontal scroll on card
+- **PWA install drawer** — bottom sheet prompts install after 5s on every visit until installed, with Install and Maybe Later buttons
+- **Footer install branding** — persistent app install banner in footer with logo, title, and Install button; auto-hides on installed PWA
 - **SEO optimized** — Open Graph, Twitter Card, JSON-LD FAQPage structured data, sitemap
 - **Accessibility** — semantic HTML, ARIA labels, keyboard-navigable dropdowns
 
@@ -66,7 +68,9 @@ ResultSahulat/
 │   │   └── history/page.tsx      # Search history + cache stats
 │   ├── components/
 │   │   ├── Navbar.tsx            # Fixed top nav with mobile drawer
-│   │   ├── Footer.tsx            # Footer with links and board URLs
+│   │   ├── Footer.tsx            # Footer with links, board URLs, install branding
+│   │   ├── InstallPrompt.tsx     # Footer install banner (logo + Install button)
+│   │   ├── InstallDrawer.tsx     # Bottom drawer install prompt (5s delay)
 │   │   ├── BackToTop.tsx         # Scroll-to-top button
 │   │   ├── ResultFinder.tsx      # Core search form + SSE consumer + cache
 │   │   ├── ResultsTable.tsx      # Sortable table with PDF export
@@ -114,6 +118,7 @@ ResultSahulat/
 | Lucide React | Icon library |
 | Embla Carousel | Touch-optimized carousel |
 | html-to-image | Canvas-based image export |
+| vaul | Drawer primitive (bottom sheet for PWA install prompt) |
 
 ---
 

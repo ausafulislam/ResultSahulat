@@ -8,7 +8,7 @@ import {
   Compass, Database, Download, Eye, FileText,   GraduationCap, Hash,
   HelpCircle, History, Home, Info, ListFilter,
   Loader, Megaphone, Menu, MessageSquareText, Printer,
-  RefreshCw, School, Search, Share2, ShieldCheck,
+  RefreshCw, Rocket, School, Search, Share2, ShieldCheck,
   Smartphone, Trash2, Trophy, TriangleAlert, User, X,
   XCircle, Zap,
 } from 'lucide-react';
@@ -71,6 +71,7 @@ export const iconComponents = {
   hash: Hash,
   printer: Printer,
   refresh: RefreshCw,
+  rocket: Rocket,
   school: School,
   search: Search,
   share: Share2,

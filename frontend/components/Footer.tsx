@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import Icon from '@/lib/icons';
+import InstallPrompt from '@/components/InstallPrompt';
 
 export default function Footer() {
   return (
@@ -70,6 +71,8 @@ export default function Footer() {
             </div>
           </div>
         </div>
+
+        <InstallPrompt />
 
         <div className="h-px bg-border mb-6" />
 

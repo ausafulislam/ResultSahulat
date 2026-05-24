@@ -4,7 +4,9 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
+import InstallDrawer from "@/components/InstallDrawer";
 import JsonLd from "@/components/JsonLd";
+import { PwaProvider } from "@/lib/pwa";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -92,7 +94,6 @@ export const metadata: Metadata = {
       { rel: "icon", url: "/favicon/favicon.svg", type: "image/svg+xml" },
     ],
   },
-  manifest: "/favicon/site.webmanifest",
   appleWebApp: { title: "ResultSahulat", capable: true, statusBarStyle: "default" },
 };
 
@@ -133,12 +134,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body className="font-sans antialiased min-h-dvh flex flex-col" style={{ fontFamily: 'var(--font-poppins)' }}>
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        <BackToTop />
-        <JsonLd data={jsonLdOrganization} />
-        <JsonLd data={jsonLdWebSite} />
+        <PwaProvider>
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <BackToTop />
+          <InstallDrawer />
+          <JsonLd data={jsonLdOrganization} />
+          <JsonLd data={jsonLdWebSite} />
+        </PwaProvider>
       </body>
     </html>
   );
