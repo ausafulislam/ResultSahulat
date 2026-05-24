@@ -102,7 +102,7 @@ export default function ResultsTable({ results, hasInstitute, searchDetailsHtml,
     pw.document.write(`<!DOCTYPE html><html><head><title>Results - Class ${classNum}</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
       *{margin:0;padding:0;box-sizing:border-box}
     body{font-family:'Poppins',sans-serif;padding:15px;background:white}
-    .wm{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:0.2;background:url('${origin}/watermark.jpg') center/contain no-repeat;user-select:none}
+    .wm{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:0.28;background:url('${origin}/watermark.jpg') center/contain no-repeat;user-select:none}
       .ph{text-align:center;margin-bottom:25px;padding-bottom:20px;border-bottom:3px solid #000}
       .ph h1{font-size:1.8rem;margin-bottom:8px;font-weight:700}
       .ph p{color:#000;font-size:0.95rem;margin-bottom:15px}
@@ -118,7 +118,7 @@ export default function ResultsTable({ results, hasInstitute, searchDetailsHtml,
       .sp.p{background:#5BC87D;color:#fff}
       .sp.f{background:#E85555;color:#fff}
       .f{margin-top:25px;text-align:center;font-size:0.8rem;color:#000;padding-top:15px;border-top:2px solid #000}
-      @media print{body{padding:10px} @page{size:portrait;margin:5mm}}
+      @media print{body{padding:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact;background:white} @page{size:portrait;margin:5mm}}
     </style></head><body>
       <div class="wm"></div>
       <div class="ph">

@@ -107,7 +107,9 @@ function Carousel({
       return
     }
 
-    onSelect(api)
+    React.startTransition(() => {
+      onSelect(api)
+    })
     api.on("reInit", onSelect)
     api.on("select", onSelect)
 

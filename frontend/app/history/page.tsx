@@ -1,24 +1,23 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import Icon from '@/lib/icons';
 import { Button } from '@/components/ui/button';
 import ResultsTable from '@/components/ResultsTable';
 import { getSearchHistory, getCachedResultsByRange, getCachedResultsByQuery, clearCache, clearAllData, getAllCacheStats, type SearchHistoryEntry } from '@/lib/cache';
+import type { SearchResult } from '@/lib/types';
 
 export default function HistoryPage() {
-  const [entries, setEntries] = useState<SearchHistoryEntry[]>([]);
-  const [cacheStats, setCacheStats] = useState<Record<number, { total: number; sizeBytes: number }>>({});
+  const [entries, setEntries] = useState<SearchHistoryEntry[]>(() => getSearchHistory());
+  const [cacheStats, setCacheStats] = useState<Record<number, { total: number; sizeBytes: number; queries: number }>>(() => getAllCacheStats());
   const [selectedEntry, setSelectedEntry] = useState<SearchHistoryEntry | null>(null);
-  const [selectedResults, setSelectedResults] = useState<any[] | null>(null);
+  const [selectedResults, setSelectedResults] = useState<SearchResult[] | null>(null);
 
   const loadData = () => {
     setEntries(getSearchHistory());
     setCacheStats(getAllCacheStats());
   };
-
-  useEffect(() => { loadData(); }, []);
 
   const handleViewResults = (entry: SearchHistoryEntry) => {
     if (entry.searchType === 'range' || entry.searchType === 'individual') {

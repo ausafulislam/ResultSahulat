@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
-import type { SearchResult, ClassConfig } from '@/lib/types';
+import { useState, useEffect, useCallback, useRef, useMemo, startTransition } from 'react';
+import type { SearchResult, ClassConfig, SearchPayload } from '@/lib/types';
 import { getResultTypes } from '@/lib/api';
 import { searchResultsStream } from '@/lib/api';
 import {
@@ -33,8 +33,29 @@ import {
 import ResultsTable from './ResultsTable';
 import IndividualResultCard from './IndividualResultCard';
 
+function SelectWrapper({ label, icon, value, onValueChange, options, placeholder }: {
+  label: string; icon: string; value: string; onValueChange: (v: string) => void;
+  options: Array<[string, string]>; placeholder?: string;
+}) {
+  return (
+    <div className="flex flex-col">
+      <label className="text-xs font-heading text-foreground mb-2 flex items-center gap-1.5"><Icon name={icon} className="text-main" /> {label}</label>
+      <Select value={value} onValueChange={onValueChange}>
+        <SelectTrigger>
+          <SelectValue placeholder={placeholder || 'Select...'} />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map(([k, v]) => (
+            <SelectItem key={k} value={k}>{v}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
 export default function ResultFinder(config: ClassConfig) {
-  const { classNum, hasFaculty, hasInstitute, hasFailedSubjects } = config;
+  const { classNum, hasFaculty, hasInstitute } = config;
 
   const [searchType, setSearchType] = useState('range');
   const [query, setQuery] = useState('');
@@ -42,9 +63,19 @@ export default function ResultFinder(config: ClassConfig) {
   const [startRoll, setStartRoll] = useState('');
   const [endRoll, setEndRoll] = useState('');
   const currentYear = new Date().getFullYear();
-  const [year, setYear] = useState(String(currentYear));
+  const initYears = useMemo(() => {
+    const cfg = getSiteConfig();
+    return getAnnouncedYears(cfg, !hasFaculty).map(String);
+  }, [hasFaculty]);
+
+  const [year, setYear] = useState(() => {
+    return initYears.includes(String(currentYear)) ? String(currentYear) : String(getDefaultYear(getSiteConfig()));
+  });
   const [faculty, setFaculty] = useState(config.defaultFaculty || 'sm');
-  const [resultType, setResultType] = useState(config.defaultResultType || '');
+  const [resultType, setResultType] = useState(() => {
+    if (hasFaculty && config.defaultResultType) return config.defaultResultType;
+    return '';
+  });
   const [resultTypeOptions, setResultTypeOptions] = useState<Record<string, string>>(config.resultTypeOptions || {});
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -55,51 +86,34 @@ export default function ResultFinder(config: ClassConfig) {
   const [showNotFound, setShowNotFound] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
   const [searchPerformed, setSearchPerformed] = useState(false);
-  const [availableYears, setAvailableYears] = useState<string[]>([String(currentYear)]);
+  const [availableYears] = useState<string[]>(initYears);
   const resultsRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (hasFaculty && config.defaultResultType) {
-      setResultType(config.defaultResultType);
-    }
-  }, [hasFaculty, config.defaultResultType]);
-
-  useEffect(() => {
-    getSiteConfig().then(cfg => {
-      const isBsek = !hasFaculty;
-      const years = getAnnouncedYears(cfg, isBsek);
-      const strYears = years.map(String);
-      setAvailableYears(strYears);
-      setYear(prev => strYears.includes(prev) ? prev : String(getDefaultYear(cfg, isBsek)));
-    });
-  }, [hasFaculty]);
-
-  useEffect(() => {
-    if (hasFaculty) {
-      updateResultTypes(year);
-    }
-  }, [year, hasFaculty]);
-
-  const updateResultTypes = async (yr: string) => {
+  const updateResultTypes = useCallback(async (yr: string) => {
     try {
       const types = await getResultTypes(classNum, yr);
       setResultTypeOptions(types);
       setResultType(prev => prev || Object.keys(types)[0] || '');
     } catch {
-      // Fall back to config props if API is unavailable
-      if (config.resultTypeOptions && Object.keys(config.resultTypeOptions).length > 0) {
-        const yearSuffix = yr;
-        const derived: Record<string, string> = {};
-        for (const [k, v] of Object.entries(config.resultTypeOptions)) {
-          derived[k.replace(/-(\d{4})$/, `-${yearSuffix}`)] = v.replace(/\d{4}/, yearSuffix);
-        }
+      console.error('Failed to load result types from API');
+    }
+  }, [classNum]);
+
+  useEffect(() => {
+    if (!hasFaculty) return;
+    if (config.resultTypeOptions && Object.keys(config.resultTypeOptions).length > 0) {
+      const derived: Record<string, string> = {};
+      for (const [k, v] of Object.entries(config.resultTypeOptions)) {
+        derived[k.replace(/-(\d{4})$/, `-${year}`)] = v.replace(/\d{4}/, year);
+      }
+      startTransition(() => {
         setResultTypeOptions(derived);
         setResultType(prev => prev || Object.keys(derived)[0] || '');
-      } else {
-        console.error('Failed to load result types and no fallback available');
-      }
+      });
     }
-  };
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    updateResultTypes(year);
+  }, [year, hasFaculty, updateResultTypes, config.resultTypeOptions]);
 
   const getSearchDetailsHtml = useCallback(() => {
     const typeLabels: Record<string, string> = { range: 'Range', name: 'Name', institute: 'Institute', individual: 'Individual' };
@@ -144,7 +158,12 @@ export default function ResultFinder(config: ClassConfig) {
   const handleSearch = async () => {
     if (isSearching) return;
     const err = validate();
-    if (err) { setError(err); return; }
+    if (err) { setError(err); setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100); return; }
+    if (year === String(new Date().getFullYear())) {
+      setError('Results for ' + year + ' are not available yet. Please select the previous year.');
+      setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+      return;
+    }
     setError('');
     setIsSearching(true);
     setIsLoading(true);
@@ -152,10 +171,11 @@ export default function ResultFinder(config: ClassConfig) {
     setLiveResults([]);
     setResults(null);
     setSearchPerformed(false);
+    setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
 
     const sr = searchType === 'individual' ? individualRoll : startRoll;
     const er = searchType === 'individual' ? individualRoll : endRoll;
-    const payload: any = { type: searchType, query: query || '', startRoll: sr, endRoll: er, year: year };
+    const payload: SearchPayload = { type: searchType, query: query || '', startRoll: sr, endRoll: er, year: year };
     if (hasFaculty) { payload.faculty = faculty; payload.resultType = resultType; }
 
     // --- CACHE CHECK ---
@@ -234,25 +254,6 @@ export default function ResultFinder(config: ClassConfig) {
   const showQueryInput = searchType === 'name' || searchType === 'institute';
   const showRollRange = searchType !== 'individual';
   const showIndividualRoll = searchType === 'individual';
-
-  const SelectWrapper = ({ label, icon, value, onValueChange, options, placeholder }: {
-    label: string; icon: string; value: string; onValueChange: (v: string) => void;
-    options: Array<[string, string]>; placeholder?: string;
-  }) => (
-    <div className="flex flex-col">
-      <label className="text-xs font-heading text-foreground mb-2 flex items-center gap-1.5"><Icon name={icon} className="text-main" /> {label}</label>
-      <Select value={value} onValueChange={onValueChange}>
-        <SelectTrigger>
-          <SelectValue placeholder={placeholder || 'Select...'} />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map(([k, v]) => (
-            <SelectItem key={k} value={k}>{v}</SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
-  );
 
   return (
     <div className="min-h-screen pt-[98px] sm:pt-[108px] bg-background">
@@ -336,18 +337,72 @@ export default function ResultFinder(config: ClassConfig) {
           <div className="max-w-[1100px] mx-auto my-5 px-3 sm:px-5">
             <div className="bg-secondary-background rounded-base border-2 border-border shadow-shadow overflow-hidden">
               <div className="bg-main px-5 sm:px-7 py-4 border-b-2 border-border flex items-center gap-3">
-                <div className="w-5 h-5 border-2 border-border border-t-transparent rounded-base animate-spin" />
+                <div className="w-5 h-5 border-2 border-border border-t-transparent rounded-full animate-spin" />
                 <span className="text-main-foreground text-sm sm:text-base font-base">
                   {streamedCount > 0
                     ? <>Fetching results... <strong>{streamedCount}</strong> found so far</>
                     : 'Searching...'}
                 </span>
               </div>
-              {liveResults.length === 0 && (
-                <div className="p-5 sm:p-7 flex flex-col items-center gap-3">
-                  <div className="w-full h-8 sm:h-10 bg-background rounded-base border-2 border-border animate-pulse" />
-                  <div className="w-full h-8 sm:h-10 bg-background rounded-base border-2 border-border animate-pulse" />
-                  <div className="w-3/4 h-8 sm:h-10 bg-background rounded-base border-2 border-border animate-pulse" />
+              {liveResults.length === 0 && searchType === 'individual' && (
+                <div className="p-5 sm:p-7">
+                  <div className="max-w-[750px] mx-auto bg-secondary-background rounded-base border-2 border-border shadow-shadow overflow-hidden">
+                    <div className="bg-background px-5 sm:px-7 py-4 sm:py-5 border-b-2 border-border flex items-center justify-between">
+                      <div className="flex items-center gap-3 sm:gap-4">
+                        <div className="w-12 h-12 sm:w-14 sm:h-14 bg-background rounded-base animate-pulse border-2 border-border" />
+                        <div className="space-y-2">
+                          <div className="w-28 h-4 bg-background rounded-base animate-pulse border-2 border-border" />
+                          <div className="w-44 h-3 bg-background rounded-base animate-pulse border-2 border-border" />
+                        </div>
+                      </div>
+                      <div className="text-right space-y-1">
+                        <div className="w-20 h-5 bg-background rounded-base animate-pulse border-2 border-border ml-auto" />
+                        <div className="w-12 h-5 bg-background rounded-base animate-pulse border-2 border-border ml-auto" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 px-5 sm:px-7 py-4 border-b-2 border-border">
+                      {[...Array(4)].map((_, i) => (
+                        <div key={i} className="space-y-2">
+                          <div className="w-16 h-2.5 bg-background rounded-base animate-pulse border-2 border-border" />
+                          <div className="w-24 h-4 bg-background rounded-base animate-pulse border-2 border-border" />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="flex items-center justify-center gap-2 sm:gap-4 px-5 sm:px-7 py-4 bg-background border-b-2 border-border flex-wrap">
+                      {[...Array(4)].map((_, i) => (
+                        <div key={i} className="p-2 sm:p-3 bg-secondary-background rounded-base min-w-[70px] sm:min-w-[90px] border-2 border-border">
+                          <div className="w-10 h-2.5 bg-background rounded-base animate-pulse border-2 border-border mx-auto mb-1" />
+                          <div className="w-12 h-4 bg-background rounded-base animate-pulse border-2 border-border mx-auto" />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="max-w-[750px] mx-auto mt-5 flex flex-wrap gap-2 sm:gap-3 justify-center">
+                    <div className="w-36 h-10 bg-background rounded-base animate-pulse border-2 border-border" />
+                    <div className="w-36 h-10 bg-background rounded-base animate-pulse border-2 border-border" />
+                  </div>
+                </div>
+              )}
+              {liveResults.length === 0 && searchType !== 'individual' && (
+                <div className="p-5 sm:p-7">
+                  <div className="bg-background rounded-base border-2 border-border overflow-hidden">
+                    <div className="grid grid-cols-5 gap-4 px-5 py-4 border-b-2 border-border">
+                      {[...Array(5)].map((_, i) => (
+                        <div key={i} className="h-4 bg-secondary-background rounded-base animate-pulse border-2 border-border" />
+                      ))}
+                    </div>
+                    {[...Array(5)].map((_, i) => (
+                      <div key={i} className="grid grid-cols-5 gap-4 px-5 py-4 border-b-2 border-border">
+                        {[...Array(5)].map((_, j) => (
+                          <div key={j} className="h-4 bg-secondary-background rounded-base animate-pulse border-2 border-border" />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex justify-between items-center mt-4">
+                    <div className="w-32 h-4 bg-background rounded-base animate-pulse border-2 border-border" />
+                    <div className="w-28 h-9 bg-background rounded-base animate-pulse border-2 border-border" />
+                  </div>
                 </div>
               )}
             </div>

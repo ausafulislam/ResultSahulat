@@ -6,33 +6,22 @@ export interface SiteConfig {
   previousYear: number;
 }
 
+const curYear = new Date().getFullYear();
+
 const defaults: SiteConfig = {
   bsekAnnounced: true,
   biekAnnounced: true,
   resultsAvailable: true,
-  currentYear: new Date().getFullYear(),
-  previousYear: new Date().getFullYear() - 1,
+  currentYear: curYear,
+  previousYear: curYear - 1,
 };
 
-let cached: SiteConfig | null = null;
-
-export async function getSiteConfig(): Promise<SiteConfig> {
-  if (cached) return cached;
-  try {
-    const res = await fetch('/api/config', { cache: 'no-store' });
-    if (!res.ok) return defaults;
-    cached = await res.json();
-    return cached!;
-  } catch {
-    return defaults;
-  }
+export function getSiteConfig(): SiteConfig {
+  return defaults;
 }
 
-export function getDefaultYear(config: SiteConfig, isBsek: boolean): number {
-  if (isBsek) {
-    return config.bsekAnnounced ? config.currentYear : config.previousYear;
-  }
-  return config.biekAnnounced ? config.currentYear : config.previousYear;
+export function getDefaultYear(config: SiteConfig): number {
+  return config.previousYear;
 }
 
 export function getAnnouncedYears(config: SiteConfig, isBsek: boolean): number[] {

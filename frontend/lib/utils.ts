@@ -37,13 +37,8 @@ export function normalizeResult(result: SearchResult): NormalizedResult {
     classNum: result.classNum,
   };
 
-  const status = String(result.result || '').toLowerCase();
-  if (status === 'pass' || status === '1') {
-    r.isPass = true;
-    r.resultStatus = 'Pass';
-  }
-
   const fs = result.failedSubjects;
+
   if (fs === 'NULL' || fs === null || fs === undefined || fs === 'None' || fs === '[]' || fs === '' || (Array.isArray(fs) && fs.length === 0)) {
     r.failedSubjects = [];
     r.hasFailed = false;
@@ -53,6 +48,12 @@ export function normalizeResult(result: SearchResult): NormalizedResult {
   } else {
     r.failedSubjects = String(fs);
     r.hasFailed = true;
+  }
+
+  // Pass/fail is determined by failedSubjects — empty array = Pass
+  if (!r.hasFailed) {
+    r.isPass = true;
+    r.resultStatus = 'Pass';
   }
 
   return r;

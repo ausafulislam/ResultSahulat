@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import type { SearchResult } from '@/lib/types';
 import { normalizeResult, calcPercentage } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -43,8 +43,8 @@ function buildPrintHtml(r: ReturnType<typeof normalizeResult>, pct: number, grad
   return `<!DOCTYPE html><html><head><title>Result Card - Class ${classNum}</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
     *{margin:0;padding:0;box-sizing:border-box}
     body{font-family:'Poppins',sans-serif;padding:15px;background:white;display:flex;flex-direction:column;align-items:center;min-height:100vh}
-    .wm{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:0.18;background:url('${siteUrl}/watermark.jpg') center/contain no-repeat;user-select:none}
-    .pc{max-width:750px;width:100%;background:white;border:2px solid #000;border-radius:5px;overflow:hidden;box-shadow:4px 4px 0 0 #000;margin:auto}
+    .wm{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:0.28;background:url('${siteUrl}/watermark.jpg') center/contain no-repeat;user-select:none}
+    .pc{max-width:900px;width:100%;background:white;border:2px solid #000;border-radius:5px;overflow:hidden;box-shadow:4px 4px 0 0 #000;margin:auto}
     .ch{background:${isPass ? 'linear-gradient(135deg,#2D8F4F,#3DAF65,#5BC87D)' : 'linear-gradient(135deg,#CC3333,#E85555)'};padding:20px 30px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #000}
     .cl{display:flex;align-items:center;gap:16px}
     .cl .emoji{font-size:2.8rem;line-height:1}
@@ -67,7 +67,7 @@ function buildPrintHtml(r: ReturnType<typeof normalizeResult>, pct: number, grad
     ${r.hasFailed ? `.fs{padding:12px 30px;background:#E85555;border-bottom:2px solid #000}.fs .fh{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:6px;font-size:0.85rem;color:#fff}.fs .fl{display:flex;flex-wrap:wrap;gap:6px}.fs .fl .fi2{padding:4px 10px;background:rgba(255,255,255,0.2);border-radius:5px;font-size:0.78rem;font-weight:500;color:#fff;border:2px solid #000}` : ''}
     .cf{padding:12px 30px;background:white;text-align:center}
     .cf .ft{font-size:0.72rem;color:#000}
-    @media print{body{padding:10px;background:white}.pc{box-shadow:none}.wm{opacity:0.12}}
+    @media print{body{padding:10px;background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pc{box-shadow:none}.wm{opacity:0.25}}
   </style></head><body>
     <div class="wm"></div>
     <div class="pc">
@@ -107,14 +107,10 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
   const grade = getGradeInfo(pct);
   const cardRef = useRef<HTMLDivElement>(null);
   const isPass = r.isPass;
-  const [origin, setOrigin] = useState('');
+  const [origin] = useState(() => typeof window !== 'undefined' ? window.location.origin : '');
   const [showPdfTip, setShowPdfTip] = useState(false);
   const [showImageError, setShowImageError] = useState(false);
   const [showPopupError, setShowPopupError] = useState(false);
-
-  useEffect(() => {
-    setOrigin(window.location.origin);
-  }, []);
 
   const siteUrl = origin || '';
 
@@ -131,7 +127,12 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
       const canvas = await toCanvas(cardRef.current, {
         cacheBust: true,
         fontEmbedCSS,
-        style: { overflow: 'visible', margin: '0' },
+        pixelRatio: 2,
+        style: {
+          overflow: 'visible',
+          margin: '0',
+          width: '900px',
+        },
       });
       const link = document.createElement('a');
       link.download = `ResultCard_${r.rollNo}_Class${classNum}.png`;
@@ -152,7 +153,7 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
     setTimeout(() => pw.print(), 500);
   }, [r, pct, grade, classNum, hasInstitute, isPass, siteUrl]);
 
-  const shareText = `I got ${r.grade} (${pct}%) in Class ${classNum} on ResultSahulat!`;
+  const shareText = `🎓 Check out my Class ${classNum} result on ResultSahulat!\n\n📊 Grade: ${r.grade}\n📈 Percentage: ${pct}%\n\nEasily search board exam results for BSEK & BIEK — fast, free, and reliable.\n\n#ResultSahulat #BoardResults #BSEK #BIEK #ExamResults #KarachiBoards #ResultFinder`;
   const encodedShareText = encodeURIComponent(shareText);
   const encodedUrl = encodeURIComponent(siteUrl);
 
@@ -166,16 +167,20 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
 
   return (
     <div className="max-w-[1100px] mx-auto my-5 px-3 sm:px-5">
-      {/* Landscape Card */}
-      <div ref={cardRef} className="bg-secondary-background rounded-base overflow-hidden border-2 border-border shadow-shadow max-w-[750px] mx-auto">
+      <div className="w-full overflow-x-auto py-2">
+        <div className="min-w-[900px] px-3 mx-auto">
+          {/* Landscape Card */}
+          <div ref={cardRef} className="bg-secondary-background rounded-base overflow-hidden border-2 border-border shadow-shadow relative w-[900px] mx-auto">
+        {/* Watermark */}
+        <div className="absolute inset-0 pointer-events-none -z-10 opacity-[0.28]" style={{ background: `url(${origin || '/watermark.jpg'}) center/contain no-repeat` }} />
         {/* Header Row */}
-        <div className={`flex items-center justify-between px-5 sm:px-7 py-4 sm:py-5 text-main-foreground border-b-2 border-border ${isPass ? 'bg-success' : 'bg-danger'}`}>
-          <div className="flex items-center gap-3 sm:gap-4">
-            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-base flex items-center justify-center text-2xl sm:text-3xl border-2 border-border bg-main-foreground/20">
+        <div className={`flex items-center justify-between px-7 py-5 text-main-foreground border-b-2 border-border ${isPass ? 'bg-success' : 'bg-danger'}`}>
+            <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-base flex items-center justify-center text-3xl border-2 border-border bg-main-foreground/20">
               {grade.emoji}
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-heading leading-tight">{grade.title}</h2>
+              <h2 className="text-lg font-heading leading-tight">{grade.title}</h2>
               <p className="text-xs sm:text-sm opacity-90 font-base mt-0.5">{grade.message}</p>
             </div>
           </div>
@@ -195,7 +200,7 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
         )}
 
         {/* Info Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 px-5 sm:px-7 py-4 bg-secondary-background border-b-2 border-border">
+        <div className="grid grid-cols-4 gap-4 px-5 sm:px-7 py-4 bg-secondary-background border-b-2 border-border">
           <div>
             <label className="block text-[10px] text-foreground/60 uppercase tracking-wider mb-1 font-heading">Roll Number</label>
             <span className="text-sm font-base text-foreground">{r.rollNo}</span>
@@ -217,7 +222,7 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
         </div>
 
         {/* Marks Row */}
-        <div className="flex items-center justify-center gap-2 sm:gap-4 px-5 sm:px-7 py-4 bg-background border-b-2 border-border flex-wrap">
+        <div className="flex items-center justify-center gap-4 px-7 py-4 bg-background border-b-2 border-border flex-nowrap">
           <div className="text-center p-2 sm:p-3 bg-secondary-background rounded-base min-w-[70px] sm:min-w-[90px] border-2 border-border">
             <label className="block text-[10px] text-foreground/60 uppercase mb-0.5 font-heading">Obtained</label>
             <span className="text-base sm:text-lg font-heading text-foreground">{r.obtMarks}</span>
@@ -248,10 +253,19 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
             </div>
           </div>
         )}
+
+        {/* Footer */}
+        <div className="px-5 sm:px-7 py-3 bg-background text-center border-t-2 border-border">
+          <p className="text-[10px] sm:text-[11px] text-foreground font-base leading-relaxed">
+            ResultSahulat &mdash; Result Finder &bull; {origin.replace('https://', '').replace('http://', '')} &bull; Generated on {new Date().toLocaleDateString('en-PK')}
+          </p>
+        </div>
+      </div>
+        </div>
       </div>
 
       {/* Actions */}
-      <div className="max-w-[750px] mx-auto mt-5 flex flex-col gap-4">
+      <div className="max-w-[900px] mx-auto mt-5 flex flex-col gap-4">
         <div className="flex flex-wrap gap-2 sm:gap-3 justify-center">
           <Button onClick={handleSaveImage} size="lg">
             <Icon name="download" /> Save as Image

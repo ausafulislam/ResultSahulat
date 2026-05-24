@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import Icon from '@/lib/icons';
 
 export default function Footer() {
@@ -9,7 +10,7 @@ export default function Footer() {
           {/* Brand */}
           <div className="lg:col-span-1">
             <Link href="/" className="inline-flex items-center gap-2 text-xl font-heading text-main no-underline mb-3">
-              <img src="/logo.svg" alt="ResultSahulat - Board Exam Result Portal" width="32" height="32" className="h-8 w-auto rounded-base border-2 border-border" loading="lazy" />
+              <Image src="/logo.svg" alt="ResultSahulat - Board Exam Result Portal" width="32" height="32" className="h-8 w-auto rounded-base border-2 border-border" loading="lazy" />
               <span className="text-foreground">Result<span className="text-main">Sahulat</span></span>
             </Link>
             <p className="text-foreground/60 text-sm leading-relaxed font-base max-w-[250px]">

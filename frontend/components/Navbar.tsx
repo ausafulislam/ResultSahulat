@@ -2,34 +2,27 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import Icon from '@/lib/icons';
-import { getSiteConfig } from '@/lib/config';
-
-const curYear = new Date().getFullYear();
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [hash, setHash] = useState('');
-  const [bsekAnnounced, setBsekAnnounced] = useState(true);
-  const [biekAnnounced, setBiekAnnounced] = useState(true);
+  const [hash, setHash] = useState(() => typeof window !== 'undefined' ? window.location.hash : '');
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
-    getSiteConfig().then(cfg => {
-      setBsekAnnounced(cfg.bsekAnnounced);
-      setBiekAnnounced(cfg.biekAnnounced);
-    });
-  }, []);
-
-  useEffect(() => {
-    setHash(window.location.hash);
     const onPopState = () => setHash(window.location.hash);
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, [pathname]);
+
+  const closeMenu = useCallback(() => {
+    setMenuOpen(false);
+    setDropdownOpen(false);
+  }, []);
 
   const scrollToSection = useCallback((e: React.MouseEvent, section: string) => {
     if (pathname === '/') {
@@ -42,20 +35,15 @@ export default function Navbar() {
       setHash(`#${section}`);
     }
     closeMenu();
-  }, [pathname]);
+  }, [pathname, closeMenu]);
 
   const goHome = useCallback(() => {
     setHash('');
     closeMenu();
-  }, []);
+  }, [closeMenu]);
 
   const isActive = (path: string) => pathname === path && !hash;
   const isClassActive = ['/class9', '/class10', '/class11', '/class12'].includes(pathname);
-
-  const closeMenu = () => {
-    setMenuOpen(false);
-    setDropdownOpen(false);
-  };
 
   const handleDropdownEnter = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -82,15 +70,15 @@ export default function Navbar() {
           </span>
           <div className="overflow-hidden flex-1 relative">
             <div className="inline-block animate-marquee whitespace-nowrap">
-              <span className="mx-4">{bsekAnnounced ? `BSEK Board SSC-I & SSC-II Results ${curYear} — Check Now!` : `BSEK Board SSC-I & SSC-II Results Expected in July–September ${curYear}`}</span>
+              <span className="mx-4">BSEK Board SSC-I &amp; SSC-II Results Expected in August–September</span>
               <span className="mx-4">&bull;</span>
-              <span className="mx-4">{biekAnnounced ? `BIEK Board HSC Part I & Part II Results ${curYear} — Check Now!` : `BIEK Board HSC Part I & Part II Exams in Progress — Stay Updated`}</span>
+              <span className="mx-4">BIEK Board HSC Part I &amp; Part II Exams in Progress — Stay Updated</span>
               <span className="mx-4">&bull;</span>
               <span className="mx-4">Stay tuned for official date announcements on respective board websites</span>
               <span className="mx-4">&bull;</span>
-              <span className="mx-4">{bsekAnnounced ? `BSEK Board SSC-I & SSC-II Results ${curYear} — Check Now!` : `BSEK Board SSC-I & SSC-II Results Expected in July–September ${curYear}`}</span>
+              <span className="mx-4">BSEK Board SSC-I &amp; SSC-II Results Expected in August–September</span>
               <span className="mx-4">&bull;</span>
-              <span className="mx-4">{biekAnnounced ? `BIEK Board HSC Part I & Part II Results ${curYear} — Check Now!` : `BIEK Board HSC Part I & Part II Exams in Progress — Stay Updated`}</span>
+              <span className="mx-4">BIEK Board HSC Part I &amp; Part II Exams in Progress — Stay Updated</span>
               <span className="mx-4">&bull;</span>
               <span className="mx-4">Stay tuned for official date announcements on respective board websites</span>
               <span className="mx-4">&bull;</span>
@@ -104,7 +92,7 @@ export default function Navbar() {
           onClick={() => { closeMenu(); setHash(''); if (pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' }); }}
           className="flex items-center gap-2 text-xl sm:text-2xl font-heading text-main no-underline z-50"
         >
-          <img src="/logo.svg" alt="ResultSahulat - BSEK & BIEK Board Result Finder" width="32" height="32" className="h-8 sm:h-9 w-auto rounded-base border-2 border-border" />
+          <Image src="/logo.svg" alt="ResultSahulat - BSEK & BIEK Board Result Finder" width="32" height="32" className="h-8 sm:h-9 w-auto rounded-base border-2 border-border" />
           <span className="text-foreground">Result<span className="text-main">Sahulat</span></span>
         </Link>
 

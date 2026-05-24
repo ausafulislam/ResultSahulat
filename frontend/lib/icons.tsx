@@ -99,7 +99,7 @@ interface IconProps extends Omit<LucideProps, 'ref'> {
 }
 
 export default function Icon({ name, className = '', ...rest }: IconProps) {
-  const Component = (iconComponents as any)[name];
+  const Component = iconComponents[name as keyof typeof iconComponents];
   if (!Component) return null;
   const isBrand = ['facebook', 'twitter', 'whatsapp', 'linkedin', 'telegram', 'github'].includes(name);
   if (isBrand) {
