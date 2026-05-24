@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, startTransition } from 'react';
 import Link from 'next/link';
 import Icon from '@/lib/icons';
 import { Button } from '@/components/ui/button';
@@ -9,8 +9,8 @@ import { getSearchHistory, getCachedResultsByRange, getCachedResultsByQuery, cle
 import type { SearchResult } from '@/lib/types';
 
 export default function HistoryPage() {
-  const [entries, setEntries] = useState<SearchHistoryEntry[]>(() => getSearchHistory());
-  const [cacheStats, setCacheStats] = useState<Record<number, { total: number; sizeBytes: number; queries: number }>>(() => getAllCacheStats());
+  const [entries, setEntries] = useState<SearchHistoryEntry[]>([]);
+  const [cacheStats, setCacheStats] = useState<Record<number, { total: number; sizeBytes: number; queries: number }>>({});
   const [selectedEntry, setSelectedEntry] = useState<SearchHistoryEntry | null>(null);
   const [selectedResults, setSelectedResults] = useState<SearchResult[] | null>(null);
 
@@ -18,6 +18,8 @@ export default function HistoryPage() {
     setEntries(getSearchHistory());
     setCacheStats(getAllCacheStats());
   };
+
+  useEffect(() => { startTransition(() => { loadData(); }); }, []);
 
   const handleViewResults = (entry: SearchHistoryEntry) => {
     if (entry.searchType === 'range' || entry.searchType === 'individual') {

@@ -14,6 +14,7 @@ import {
   AlertDialogAction,
 } from '@/components/ui/alert-dialog';
 import Icon from '@/lib/icons';
+import PdfTipDialog from '@/components/PdfTipDialog';
 
 interface Props {
   result: SearchResult;
@@ -44,7 +45,7 @@ function buildPrintHtml(r: ReturnType<typeof normalizeResult>, pct: number, grad
     *{margin:0;padding:0;box-sizing:border-box}
     body{font-family:'Poppins',sans-serif;padding:15px;background:white;display:flex;flex-direction:column;align-items:center;min-height:100vh}
     .wm{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:-1;opacity:0.28;background:url('${siteUrl}/watermark.jpg') center/contain no-repeat;user-select:none}
-    .pc{max-width:900px;width:100%;background:white;border:2px solid #000;border-radius:5px;overflow:hidden;box-shadow:4px 4px 0 0 #000;margin:auto}
+    .pc{max-width:750px;width:100%;background:white;border:2px solid #000;border-radius:5px;overflow:hidden;box-shadow:4px 4px 0 0 #000;margin:auto}
     .ch{background:${isPass ? 'linear-gradient(135deg,#2D8F4F,#3DAF65,#5BC87D)' : 'linear-gradient(135deg,#CC3333,#E85555)'};padding:20px 30px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #000}
     .cl{display:flex;align-items:center;gap:16px}
     .cl .emoji{font-size:2.8rem;line-height:1}
@@ -111,6 +112,7 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
   const [showPdfTip, setShowPdfTip] = useState(false);
   const [showImageError, setShowImageError] = useState(false);
   const [showPopupError, setShowPopupError] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const siteUrl = origin || '';
 
@@ -131,7 +133,7 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
         style: {
           overflow: 'visible',
           margin: '0',
-          width: '900px',
+          width: '750px',
         },
       });
       const link = document.createElement('a');
@@ -153,7 +155,7 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
     setTimeout(() => pw.print(), 500);
   }, [r, pct, grade, classNum, hasInstitute, isPass, siteUrl]);
 
-  const shareText = `🎓 Check out my Class ${classNum} result on ResultSahulat!\n\n📊 Grade: ${r.grade}\n📈 Percentage: ${pct}%\n\nEasily search board exam results for BSEK & BIEK — fast, free, and reliable.\n\n#ResultSahulat #BoardResults #BSEK #BIEK #ExamResults #KarachiBoards #ResultFinder`;
+  const shareText = `🎓 Check out my Class ${classNum} result (Roll No: ${r.rollNo}) on ResultSahulat!\n\n📊 Grade: ${r.grade}\n📈 Percentage: ${pct}%\n\nEasily search board exam results for BSEK & BIEK — fast, free, and reliable.\n\n#ResultSahulat #BoardResults #BSEK #BIEK #ExamResults #KarachiBoards #ResultFinder`;
   const encodedShareText = encodeURIComponent(shareText);
   const encodedUrl = encodeURIComponent(siteUrl);
 
@@ -165,12 +167,23 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
     { name: 'Telegram', icon: 'telegram', color: '#0088CC', url: `https://t.me/share/url?url=${encodedUrl}&text=${encodedShareText}` },
   ];
 
+  const handleShare = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // clipboard not available, still open the share link
+    }
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
   return (
     <div className="max-w-[1100px] mx-auto my-5 px-3 sm:px-5">
       <div className="w-full overflow-x-auto py-2">
-        <div className="min-w-[900px] px-3 mx-auto">
+        <div className="min-w-[750px] px-3 mx-auto">
           {/* Landscape Card */}
-          <div ref={cardRef} className="bg-secondary-background rounded-base overflow-hidden border-2 border-border shadow-shadow relative w-[900px] mx-auto">
+          <div ref={cardRef} className="bg-secondary-background rounded-base overflow-hidden border-2 border-border shadow-shadow relative w-[750px] mx-auto">
         {/* Watermark */}
         <div className="absolute inset-0 pointer-events-none -z-10 opacity-[0.28]" style={{ background: `url(${origin || '/watermark.jpg'}) center/contain no-repeat` }} />
         {/* Header Row */}
@@ -265,7 +278,7 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
       </div>
 
       {/* Actions */}
-      <div className="max-w-[900px] mx-auto mt-5 flex flex-col gap-4">
+      <div className="max-w-[750px] mx-auto mt-5 flex flex-col gap-4">
         <div className="flex flex-wrap gap-2 sm:gap-3 justify-center">
           <Button onClick={handleSaveImage} size="lg">
             <Icon name="download" /> Save as Image
@@ -282,41 +295,30 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
           </p>
           <div className="flex flex-wrap gap-2 sm:gap-3 justify-center">
             {socialLinks.map(social => (
-              <a
+              <button
                 key={social.name}
-                href={social.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-base text-sm font-base text-white no-underline border-2 border-border shadow-shadow transition-all hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none"
+                onClick={() => handleShare(social.url)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-base text-sm font-base text-white no-underline border-2 border-border shadow-shadow transition-all hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none cursor-pointer"
                 style={{ backgroundColor: social.color }}
               >
                 <Icon name={social.icon} className="text-base" style={{ color: '#fff' }} />
                 <span className="hidden sm:inline" style={{ color: '#fff' }}>{social.name}</span>
-              </a>
+              </button>
             ))}
           </div>
+          {copied && (
+            <p className="text-xs text-center text-success font-heading mt-2">✓ Share text copied to clipboard!</p>
+          )}
         </div>
       </div>
 
-      {/* PDF Tip Dialog */}
-      <AlertDialog open={showPdfTip} onOpenChange={setShowPdfTip}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <div className="w-14 h-14 mx-auto mb-2 bg-background rounded-base flex items-center justify-center text-3xl text-foreground border-2 border-border">
-              <Icon name="printer" />
-            </div>
-            <AlertDialogTitle className="text-center text-lg">Print as PDF</AlertDialogTitle>
-            <AlertDialogDescription className="text-center text-foreground/70 font-base text-sm">
-              When the print window opens, click on <strong>&quot;Destination&quot;</strong> and select <strong>&quot;Save as PDF&quot;</strong> to download.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="sm:justify-center">
-            <AlertDialogAction asChild>
-              <Button onClick={doPrint}><Icon name="printer" /> Continue</Button>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <PdfTipDialog
+        open={showPdfTip}
+        onOpenChange={setShowPdfTip}
+        onContinue={doPrint}
+      >
+        When the print window opens, click on <strong>&quot;Destination&quot;</strong> and select <strong>&quot;Save as PDF&quot;</strong> to download.
+      </PdfTipDialog>
 
       {/* Image Save Error Dialog */}
       <AlertDialog open={showImageError} onOpenChange={setShowImageError}>

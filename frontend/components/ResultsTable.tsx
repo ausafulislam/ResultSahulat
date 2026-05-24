@@ -21,6 +21,7 @@ import {
   AlertDialogAction,
 } from '@/components/ui/alert-dialog';
 import Icon from '@/lib/icons';
+import PdfTipDialog from '@/components/PdfTipDialog';
 
 interface Props {
   results: SearchResult[];
@@ -228,25 +229,13 @@ export default function ResultsTable({ results, hasInstitute, searchDetailsHtml,
         </table>
       </div>
 
-      {/* PDF Confirm Dialog */}
-      <AlertDialog open={showPdfConfirm} onOpenChange={setShowPdfConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <div className="w-14 h-14 mx-auto mb-2 bg-background rounded-base flex items-center justify-center text-3xl text-foreground border-2 border-border">
-              <Icon name="printer" />
-            </div>
-            <AlertDialogTitle className="text-center text-lg">Save as PDF Tip</AlertDialogTitle>
-            <AlertDialogDescription className="text-center text-foreground/70 font-base text-sm">
-              When the print window opens, click on <strong>&quot;Destination&quot;</strong> and select <strong>&quot;Save as PDF&quot;</strong> to download your results.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="sm:justify-center">
-            <AlertDialogAction asChild>
-              <Button onClick={doPrint}><Icon name="printer" /> Continue</Button>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <PdfTipDialog
+        open={showPdfConfirm}
+        onOpenChange={setShowPdfConfirm}
+        onContinue={doPrint}
+      >
+        When the print window opens, click on <strong>&quot;Destination&quot;</strong> and select <strong>&quot;Save as PDF&quot;</strong> to download your results.
+      </PdfTipDialog>
 
       {/* Popup Error Dialog */}
       <AlertDialog open={showPopupError} onOpenChange={setShowPopupError}>
