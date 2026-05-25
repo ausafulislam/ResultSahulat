@@ -8,6 +8,10 @@ import InstallDrawer from "@/components/InstallDrawer";
 import JsonLd from "@/components/JsonLd";
 import { PwaProvider } from "@/lib/pwa";
 
+// vercel Analytics 
+import { Analytics } from '@vercel/analytics/next';
+
+
 const poppins = Poppins({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
@@ -26,6 +30,7 @@ export const metadata: Metadata = {
   keywords: [
     "ResultSahulat",
     "Result Finder",
+    "Board Sahulat",
     "BSEK results",
     "BIEK results",
     "Karachi Board results",
@@ -36,6 +41,7 @@ export const metadata: Metadata = {
     "class 11 result",
     "class 12 result",
     "matric result",
+    "board sahulat",
     "intermediate result",
     "board exam results Pakistan",
     "result by roll number",
@@ -133,7 +139,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className="font-sans antialiased min-h-dvh flex flex-col" style={{ fontFamily: 'var(--font-poppins)' }}>
+      <body className="font-sans antialiased min-h-dvh flex flex-col" style={{ fontFamily: 'var(--font-poppins)' }} suppressHydrationWarning>
         <PwaProvider>
           <Navbar />
           <main className="flex-1">{children}</main>
@@ -143,6 +149,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <JsonLd data={jsonLdOrganization} />
           <JsonLd data={jsonLdWebSite} />
         </PwaProvider>
+
+          <Analytics />
+
       </body>
     </html>
   );
