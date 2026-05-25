@@ -11,20 +11,22 @@ import {
 } from '@/components/ui/drawer';
 
 export default function InstallDrawer() {
-  const { handleInstall } = usePwa();
+  const { handleInstall, isStandalone, canInstall } = usePwa();
+  const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
-  const [hide, setHide] = useState(false);
 
   useEffect(() => {
-    if (window.matchMedia('(display-mode: standalone)').matches) {
-      setHide(true);
-      return;
-    }
-    const timer = setTimeout(() => setOpen(true), 5000);
-    return () => clearTimeout(timer);
+    setMounted(true);
   }, []);
 
-  if (hide) return null;
+  useEffect(() => {
+    if (!mounted) return;
+    if (isStandalone || canInstall !== true) return;
+    const timer = setTimeout(() => setOpen(true), 5000);
+    return () => clearTimeout(timer);
+  }, [mounted, isStandalone, canInstall]);
+
+  if (!mounted || isStandalone || canInstall !== true) return null;
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>

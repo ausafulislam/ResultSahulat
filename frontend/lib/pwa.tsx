@@ -11,6 +11,7 @@ interface PwaContextValue {
   deferredPrompt: BeforeInstallPromptEvent | null;
   isIOS: boolean;
   isStandalone: boolean;
+  canInstall: boolean | null;
   handleInstall: () => Promise<void>;
 }
 
@@ -18,6 +19,7 @@ const PwaContext = createContext<PwaContextValue>({
   deferredPrompt: null,
   isIOS: false,
   isStandalone: true,
+  canInstall: false,
   handleInstall: async () => {},
 });
 
@@ -28,41 +30,69 @@ function getIsIOS(): boolean {
 
 function getIsStandalone(): boolean {
   if (typeof window === 'undefined') return false;
-  return window.matchMedia('(display-mode: standalone)').matches;
+  return window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone === true;
 }
 
 export function PwaProvider({ children }: { children: ReactNode }) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isIOS] = useState(getIsIOS);
   const [isStandalone] = useState(getIsStandalone);
+  const [canInstall, setCanInstall] = useState<boolean | null>(null);
 
   useEffect(() => {
-    if (isStandalone) return;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isStandalone) {
+      setCanInstall(false);
+      return;
+    }
+
+    let resolved = false;
 
     const handler = (e: Event) => {
       e.preventDefault();
+      if (resolved) return;
+      resolved = true;
       setDeferredPrompt(e as BeforeInstallPromptEvent);
+      setCanInstall(true);
     };
     window.addEventListener('beforeinstallprompt', handler);
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js');
-    }
+    const onInstalled = () => {
+      setCanInstall(false);
+    };
+    window.addEventListener('appinstalled', onInstalled);
+
+    const timer = setTimeout(() => {
+      if (!resolved) {
+        resolved = true;
+        setCanInstall(false);
+      }
+    }, 3000);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handler);
+      window.removeEventListener('appinstalled', onInstalled);
+      clearTimeout(timer);
     };
   }, [isStandalone]);
 
   const handleInstall = useCallback(async () => {
     if (!deferredPrompt) return;
     deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
+    const result = await deferredPrompt.userChoice;
     setDeferredPrompt(null);
+    if (result.outcome === 'accepted') {
+      setCanInstall(false);
+    }
   }, [deferredPrompt]);
 
   return (
-    <PwaContext.Provider value={{ deferredPrompt, isIOS, isStandalone, handleInstall }}>
+    <PwaContext.Provider value={{ deferredPrompt, isIOS, isStandalone, canInstall, handleInstall }}>
       {children}
     </PwaContext.Provider>
   );

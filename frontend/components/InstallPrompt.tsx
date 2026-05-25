@@ -1,21 +1,19 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Icon from '@/lib/icons';
 import { usePwa } from '@/lib/pwa';
 
 export default function InstallPrompt() {
-  const { handleInstall } = usePwa();
-  const [hide, setHide] = useState(false);
+  const { handleInstall, isStandalone, canInstall } = usePwa();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    if (window.matchMedia('(display-mode: standalone)').matches) {
-      setHide(true);
-    }
+    setMounted(true);
   }, []);
 
-  if (hide) return null;
+  if (!mounted || isStandalone || canInstall !== true) return null;
 
   return (
     <div className="bg-background border-2 border-border rounded-base shadow-shadow px-4 sm:px-5 py-3 sm:py-3.5 mb-6 sm:mb-8">
