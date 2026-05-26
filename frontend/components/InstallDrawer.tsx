@@ -16,13 +16,13 @@ export default function InstallDrawer() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    queueMicrotask(() => setMounted(true));
   }, []);
 
   useEffect(() => {
     if (!mounted) return;
     if (isStandalone || canInstall !== true) return;
-    const timer = setTimeout(() => setOpen(true), 5000);
+    const timer = setTimeout(() => setOpen(true), 10000);
     return () => clearTimeout(timer);
   }, [mounted, isStandalone, canInstall]);
 

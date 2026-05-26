@@ -30,7 +30,7 @@ function getIsIOS(): boolean {
 
 function getIsStandalone(): boolean {
   if (typeof window === 'undefined') return false;
-  return window.matchMedia('(display-mode: standalone)').matches || (window.navigator as any).standalone === true;
+  return window.matchMedia('(display-mode: standalone)').matches || ('standalone' in window.navigator && (window.navigator as Navigator & { standalone?: boolean }).standalone === true);
 }
 
 export function PwaProvider({ children }: { children: ReactNode }) {
@@ -47,7 +47,7 @@ export function PwaProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (isStandalone) {
-      setCanInstall(false);
+      queueMicrotask(() => setCanInstall(false));
       return;
     }
 
@@ -72,7 +72,7 @@ export function PwaProvider({ children }: { children: ReactNode }) {
         resolved = true;
         setCanInstall(false);
       }
-    }, 3000);
+    }, 10000);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handler);

@@ -1,16 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import BackToTop from "@/components/BackToTop";
-import InstallDrawer from "@/components/InstallDrawer";
-import JsonLd from "@/components/JsonLd";
 import { PwaProvider } from "@/lib/pwa";
 
-// vercel Analytics 
 import { Analytics } from '@vercel/analytics/next';
-
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -107,31 +100,6 @@ export const viewport: Viewport = {
   themeColor: "#ffffff",
 };
 
-const jsonLdOrganization = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "ResultSahulat",
-  url: process.env.NEXT_PUBLIC_BASE_URL || "https://resultsahulat.vercel.app",
-  logo: `${process.env.NEXT_PUBLIC_BASE_URL || "https://resultsahulat.vercel.app"}/logo.svg`,
-  description: "Find your BSEK (Karachi Board) & BIEK (Intermediate Board) exam results instantly.",
-};
-
-const jsonLdWebSite = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "ResultSahulat",
-  url: process.env.NEXT_PUBLIC_BASE_URL || "https://resultsahulat.vercel.app",
-  description: "Board exam result finder for BSEK and BIEK students across Karachi.",
-  potentialAction: {
-    "@type": "SearchAction",
-    target: {
-      "@type": "EntryPoint",
-      urlTemplate: `${process.env.NEXT_PUBLIC_BASE_URL || "https://resultsahulat.vercel.app"}/class{9,10,11,12}`,
-    },
-    "query-input": "required name=rollNo",
-  },
-};
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${poppins.variable}`}>
@@ -142,17 +110,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-sans antialiased min-h-dvh flex flex-col" style={{ fontFamily: 'var(--font-poppins)' }} suppressHydrationWarning>
         <PwaProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <BackToTop />
-          <InstallDrawer />
-          <JsonLd data={jsonLdOrganization} />
-          <JsonLd data={jsonLdWebSite} />
+          {children}
         </PwaProvider>
-
-          <Analytics />
-
+        <Analytics />
       </body>
     </html>
   );

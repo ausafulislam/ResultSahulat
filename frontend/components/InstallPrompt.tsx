@@ -10,7 +10,7 @@ export default function InstallPrompt() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    queueMicrotask(() => setMounted(true));
   }, []);
 
   if (!mounted || isStandalone || canInstall !== true) return null;

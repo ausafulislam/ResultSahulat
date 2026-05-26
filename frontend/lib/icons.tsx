@@ -3,9 +3,9 @@ import type { LucideProps } from 'lucide-react';
 import {
   AlertTriangle, ArrowDown, ArrowLeft, ArrowRight, ArrowUp,
   ArrowUpAZ, ArrowUpZA, ArrowUp10, ArrowDown10,
-  BadgeCheck, BookOpen, Building2, Calendar,
+  BadgeCheck, Bell, BellOff, BookOpen, Building2, Calendar,
   CheckCircle, ChevronDown, ChevronRight, CloudDownload,
-  Compass, Database, Download, Eye, FileText,   GraduationCap, Hash,
+  Compass, Database, Download, Eye, FileText, GraduationCap, Hash,
   HelpCircle, History, Home, Info, ListFilter,
   Loader, Megaphone, Menu, MessageSquareText, Printer,
   RefreshCw, Rocket, School, Search, Share2, ShieldCheck,
@@ -36,6 +36,8 @@ const brandSvgs: Record<string, (props: LucideProps) => React.JSX.Element> = {
 
 export const iconComponents = {
   alert: AlertTriangle,
+  bell: Bell,
+  bellOff: BellOff,
   arrowDown: ArrowDown,
   chevronDown: ChevronDown,
   arrowLeft: ArrowLeft,

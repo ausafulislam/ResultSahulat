@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Icon from '@/lib/icons';
 import InstallPrompt from '@/components/InstallPrompt';
+import PushNotificationManager from '@/components/PushNotificationManager';
 
 export default function Footer() {
   return (
@@ -71,6 +72,8 @@ export default function Footer() {
             </div>
           </div>
         </div>
+
+        <PushNotificationManager />
 
         <InstallPrompt />
 
