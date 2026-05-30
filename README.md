@@ -28,6 +28,9 @@ A full-stack web application for searching and viewing board examination results
 - **Footer install branding** — persistent app install banner in footer with logo, title, and Install button; auto-hides on installed PWA
 - **SEO optimized** — Open Graph, Twitter Card, JSON-LD FAQPage structured data, sitemap
 - **Accessibility** — semantic HTML, ARIA labels, keyboard-navigable dropdowns
+- **Admin panel** — password-protected dashboard at `/admin` with analytics (total/active/expired subscribers, daily growth chart, notification history), push notification composer with templates, icons, banner image, action buttons, tag, requireInteraction, silent mode, and full activity audit log with pagination
+- **Web push notifications** — full Notification API support: icon (192×192), badge (96×96 monochrome), banner image, action buttons (View/Dismiss), tag/renotify, requireInteraction, silent, vibrate pattern, timestamp, click-url navigation
+- **Service worker** — v4 with push event handling, notification click/dismiss analytics, GET-only caching strategy, immediate SW updates
 
 ---
 
@@ -158,8 +161,9 @@ data: {"type": "error", "message": "..."}
 
 ### Prerequisites
 
-- Node.js 20+ and **pnpm**
+- Node.js 20+ and **bun**
 - Python 3.12+ and **pip**
+- PostgreSQL (Neon) — required for admin auth, push subscriptions, notifications log, activity audit
 
 ### Backend Setup
 
@@ -179,8 +183,8 @@ Interactive docs: [http://localhost:8000/docs](http://localhost:8000/docs)
 
 ```bash
 cd frontend
-pnpm install
-pnpm dev
+bun install
+bun dev
 ```
 
 App available at [http://localhost:3000](http://localhost:3000).
@@ -204,8 +208,8 @@ Override with `NEXT_PUBLIC_API_BASE` in `frontend/.env.local`.
 
 ```bash
 cd frontend
-pnpm build
-pnpm start
+bun build
+bun start
 ```
 
 ### Backend
@@ -215,8 +219,23 @@ cd backend
 uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
+### Database Schema
+
+Run `scripts/schema.sql` in your Neon SQL editor to create the required tables:
+
+- `push_subscriptions` — stores Web Push subscription endpoints with status tracking
+- `notification_log` — history of sent notifications with sent/failed/cleaned counts
+- `admin_users` — bcrypt-hashed admin credentials (auto-seeded from env on first login)
+- `admin_activity` — audit log of all admin actions
+
 The frontend is designed for **Vercel** deployment.  
 The backend can be deployed on any Python ASGI platform.
+
+---
+
+## Version
+
+**2.2.0** — Added admin panel, push notifications, DB-backed auth, analytics dashboard, activity audit log
 
 ---
 

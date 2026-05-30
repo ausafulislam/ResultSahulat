@@ -13,7 +13,11 @@ import {
   AlertDialogFooter,
   AlertDialogAction,
 } from '@/components/ui/alert-dialog';
+// AlertDialog used for Notifications Blocked guide (instructional/blocking dialog)
+// Image save errors now use Sonner toasts exclusively
+import { toast } from "sonner";
 import Icon from '@/lib/icons';
+import { ensurePushSubscription } from '@/lib/notifications';
 
 interface Props {
   result: SearchResult;
@@ -46,12 +50,12 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
   const cardRef = useRef<HTMLDivElement>(null);
   const isPass = r.isPass;
   const [origin] = useState(() => typeof window !== 'undefined' ? window.location.origin : '');
-  const [showImageError, setShowImageError] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [showNotificationGuide, setShowNotificationGuide] = useState(false);
+  const pendingSaveRef = useRef(false);
 
   const siteUrl = origin || '';
 
-  const handleSaveImage = async () => {
+  const doSaveImage = async () => {
     try {
       if (!cardRef.current) return;
       const { toCanvas, getFontEmbedCSS } = await import('html-to-image');
@@ -75,9 +79,22 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
       link.download = `ResultCard_${r.rollNo}_Class${classNum}.png`;
       link.href = canvas.toDataURL('image/png');
       link.click();
+      toast.success('Image saved successfully', { description: `Result card for ${r.rollNo} saved as PNG` });
     } catch (e) {
       console.error('Save image failed:', e);
-      setShowImageError(true);
+      toast.error('Could not save image', { description: 'Please try again or use the PDF option instead' });
+    }
+  };
+
+  const handleSaveImage = async () => {
+    const subscribed = await ensurePushSubscription();
+    if (subscribed) {
+      doSaveImage();
+    } else if (Notification.permission === 'denied') {
+      pendingSaveRef.current = true;
+      setShowNotificationGuide(true);
+    } else {
+      doSaveImage();
     }
   };
 
@@ -96,8 +113,7 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
   const handleShare = async (url: string) => {
     try {
       await navigator.clipboard.writeText(shareText);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      toast.info('Share text copied!', { description: 'Result details copied to clipboard' });
     } catch {
       // clipboard not available, still open the share link
     }
@@ -229,27 +245,34 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
               </button>
             ))}
           </div>
-          {copied && (
-            <p className="text-xs text-center text-success font-heading mt-2">✓ Share text copied to clipboard!</p>
-          )}
         </div>
       </div>
 
-      {/* Image Save Error Dialog */}
-      <AlertDialog open={showImageError} onOpenChange={setShowImageError}>
+      {/* Notification Blocked Guide */}
+      <AlertDialog open={showNotificationGuide} onOpenChange={(open) => {
+        setShowNotificationGuide(open);
+        if (!open && pendingSaveRef.current) {
+          pendingSaveRef.current = false;
+          doSaveImage();
+        }
+      }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <div className="w-14 h-14 mx-auto mb-2 bg-danger rounded-base flex items-center justify-center text-3xl text-main-foreground border-2 border-border">
-              <Icon name="alertTriangle" />
+              <Icon name="bellOff" />
             </div>
-            <AlertDialogTitle className="text-center text-lg">Save Failed</AlertDialogTitle>
-            <AlertDialogDescription className="text-center text-foreground/70 font-base text-sm">
-              Could not save image. Please try again or use the PDF option instead.
+            <AlertDialogTitle className="text-center text-lg">Notifications Blocked</AlertDialogTitle>
+            <AlertDialogDescription className="text-center text-foreground/70 font-base text-sm space-y-2">
+              <p>To allow notifications:</p>
+              <div className="text-left space-y-1.5 text-xs">
+                <p><strong>Browser:</strong> Site Settings → Notifications → Allow → Reload</p>
+                <p><strong>Mobile App:</strong> Settings → Apps → ResultSahulat → Notifications → Allow</p>
+              </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="sm:justify-center">
             <AlertDialogAction asChild>
-              <Button onClick={() => setShowImageError(false)}>OK</Button>
+              <Button onClick={() => setShowNotificationGuide(false)}>Got it</Button>
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

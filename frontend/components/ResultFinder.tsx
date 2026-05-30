@@ -9,6 +9,7 @@ import {
   saveResultsToCache, saveQueryCache,
   saveSearchHistory,
 } from '@/lib/cache';
+import { toast } from "sonner";
 import Icon from '@/lib/icons';
 import { getSiteConfig, getDefaultYear, getAnnouncedYears } from '@/lib/config';
 import { Input } from '@/components/ui/input';
@@ -21,15 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogAction,
-} from '@/components/ui/alert-dialog';
 import ResultsTable from './ResultsTable';
 import IndividualResultCard from './IndividualResultCard';
 
@@ -78,16 +70,17 @@ export default function ResultFinder(config: ClassConfig) {
   });
   const [resultTypeOptions, setResultTypeOptions] = useState<Record<string, string>>(config.resultTypeOptions || {});
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+
   const [results, setResults] = useState<SearchResult[] | null>(null);
   const [liveResults, setLiveResults] = useState<SearchResult[]>([]);
   const [streamedCount, setStreamedCount] = useState(0);
   const [totalResults, setTotalResults] = useState(0);
-  const [showNotFound, setShowNotFound] = useState(false);
+
   const [isSearching, setIsSearching] = useState(false);
   const [searchPerformed, setSearchPerformed] = useState(false);
   const [availableYears] = useState<string[]>(initYears);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const updateResultTypes = useCallback(async (yr: string) => {
     try {
@@ -155,23 +148,26 @@ export default function ResultFinder(config: ClassConfig) {
     return null;
   };
 
+  const scrollToResults = () => {
+    setTimeout(() => scrollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  };
+
   const handleSearch = async () => {
     if (isSearching) return;
     const err = validate();
-    if (err) { setError(err); setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100); return; }
+    if (err) { toast.error(err); scrollToResults(); return; }
     if (year === String(new Date().getFullYear())) {
-      setError('Results for ' + year + ' are not available yet. Please select the previous year.');
-      setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+      toast.error('Results not available', { description: `Results for ${year} are not available yet. Please select a previous year.` });
+      scrollToResults();
       return;
     }
-    setError('');
     setIsSearching(true);
     setIsLoading(true);
     setStreamedCount(0);
     setLiveResults([]);
     setResults(null);
     setSearchPerformed(false);
-    setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    scrollToResults();
 
     const sr = searchType === 'individual' ? individualRoll : startRoll;
     const er = searchType === 'individual' ? individualRoll : endRoll;
@@ -187,7 +183,7 @@ export default function ResultFinder(config: ClassConfig) {
         setResults([cached]);
         setTotalResults(1);
         setSearchPerformed(true);
-        setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        scrollToResults();
         return;
       }
     } else if (searchType === 'range') {
@@ -199,7 +195,7 @@ export default function ResultFinder(config: ClassConfig) {
         setResults(cached);
         setTotalResults(cached.length);
         setSearchPerformed(true);
-        setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        scrollToResults();
         return;
       }
     } else if (searchType === 'name' || searchType === 'institute') {
@@ -210,7 +206,7 @@ export default function ResultFinder(config: ClassConfig) {
         setResults(cached);
         setTotalResults(cached.length);
         setSearchPerformed(true);
-        setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        scrollToResults();
         return;
       }
     }
@@ -227,7 +223,7 @@ export default function ResultFinder(config: ClassConfig) {
         setIsLoading(false);
         setIsSearching(false);
         if (finalResults.length === 0) {
-          setShowNotFound(true);
+          toast.error('No results found', { description: 'No results match your search criteria. Try different roll numbers or name.' });
           return;
         }
         // Cache all individual roll results
@@ -241,12 +237,13 @@ export default function ResultFinder(config: ClassConfig) {
         setResults(finalResults);
         setTotalResults(count);
         setSearchPerformed(true);
-        setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        toast.success(`${count} result${count !== 1 ? 's' : ''} found`, { description: `Class ${classNum} ${year} ${searchType === 'individual' ? 'roll ' + sr : ''}`.trim() });
+        scrollToResults();
       },
       (message) => {
         setIsLoading(false);
         setIsSearching(false);
-        setError(message || 'Network error. Please check your connection and try again.');
+        toast.error('Search failed', { description: message || 'Network error. Please check your connection and try again.' });
       },
     );
   };
@@ -289,7 +286,7 @@ export default function ResultFinder(config: ClassConfig) {
                   <label className="text-xs font-heading text-foreground mb-2 flex items-center gap-1.5">
                     {searchType === 'institute' ? <><Icon name="building" className="text-main" /> Institute Code</> : <><Icon name="user" className="text-main" /> Student Name</>}
                   </label>
-                  <Input type="text" value={query} onChange={e => setQuery(e.target.value)} placeholder={searchType === 'institute' ? 'Enter institute code...' : 'Enter name...'} maxLength={100} />
+                  <Input type="text" value={query} onChange={e => setQuery(e.target.value)} placeholder={searchType === 'institute' ? 'Enter institute code...' : 'Enter name...'} maxLength={100} name={searchType === 'institute' ? 'institute' : 'studentName'} autoComplete={searchType === 'institute' ? 'organization' : 'name'} />
                 </div>
               )}
               {hasFaculty && (
@@ -307,18 +304,18 @@ export default function ResultFinder(config: ClassConfig) {
               {showIndividualRoll && (
                 <div className="flex flex-col">
                   <label className="text-xs font-heading text-foreground mb-2 flex items-center gap-1.5"><Icon name="trophy" className="text-main" /> Roll Number</label>
-                  <Input type="number" value={individualRoll} onChange={e => setIndividualRoll(e.target.value)} placeholder="Enter roll number" />
+                  <Input type="number" value={individualRoll} onChange={e => setIndividualRoll(e.target.value)} placeholder="Enter roll number" name="rollNumber" autoComplete="on" />
                 </div>
               )}
               {showRollRange && (
                 <>
                   <div className="flex flex-col">
                     <label className="text-xs font-heading text-foreground mb-2 flex items-center gap-1.5"><Icon name="chevronRight" className="text-main" /> Start Roll</label>
-                    <Input type="number" value={startRoll} onChange={e => setStartRoll(e.target.value)} placeholder="Start roll" />
+                    <Input type="number" value={startRoll} onChange={e => setStartRoll(e.target.value)} placeholder="Start roll" name="startRoll" autoComplete="on" />
                   </div>
                   <div className="flex flex-col">
                     <label className="text-xs font-heading text-foreground mb-2 flex items-center gap-1.5"><Icon name="chevronRight" className="text-main" /> End Roll</label>
-                    <Input type="number" value={endRoll} onChange={e => setEndRoll(e.target.value)} placeholder="End roll" />
+                    <Input type="number" value={endRoll} onChange={e => setEndRoll(e.target.value)} placeholder="End roll" name="endRoll" autoComplete="on" />
                   </div>
                 </>
               )}
@@ -328,6 +325,7 @@ export default function ResultFinder(config: ClassConfig) {
               <Icon name={isSearching ? 'loader' : 'search'} className={`${isSearching ? 'animate-spin ' : ''}text-lg sm:text-xl`} />
               {isSearching ? 'Searching...' : 'Search Results'}
             </Button>
+            <div ref={scrollRef} />
           </CardContent>
         </Card>
       </div>
@@ -422,15 +420,6 @@ export default function ResultFinder(config: ClassConfig) {
         </div>
       )}
 
-      {error && (
-        <div className="max-w-[1100px] mx-auto my-5 px-3 sm:px-5">
-          <div className="p-4 sm:p-5 bg-danger text-main-foreground rounded-base border-2 border-border shadow-shadow flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-base">
-            <Icon name="alertTriangle" className="text-lg sm:text-xl flex-shrink-0" />
-            <span>{error}</span>
-          </div>
-        </div>
-      )}
-
       <div ref={resultsRef}>
         {searchPerformed && results && results.length > 0 && !isLoading && (
           results.length === 1 && searchType === 'individual' ? (
@@ -447,25 +436,6 @@ export default function ResultFinder(config: ClassConfig) {
           )
         )}
       </div>
-
-      <AlertDialog open={showNotFound} onOpenChange={setShowNotFound}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <div className="w-16 h-16 mx-auto mb-2 bg-background rounded-base flex items-center justify-center text-3xl text-foreground border-2 border-border">
-              <Icon name="search" />
-            </div>
-            <AlertDialogTitle className="text-center text-xl">No Results Found</AlertDialogTitle>
-            <AlertDialogDescription className="text-center text-foreground/60 font-base">
-              We couldn&apos;t find any results matching your criteria.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="sm:justify-center">
-            <AlertDialogAction asChild>
-              <Button><Icon name="refresh" /> Try Again</Button>
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

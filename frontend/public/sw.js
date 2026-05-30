@@ -1,4 +1,4 @@
-const CACHE_NAME = 'resultsahulat-v3'
+const CACHE_NAME = 'resultsahulat-v4'
 const STATIC_ASSETS = [
   '/',
   '/class9',
@@ -34,19 +34,16 @@ self.addEventListener('fetch', (event) => {
   const { request } = event
   const url = new URL(request.url)
 
-  // API requests — network first, cache fallback
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(networkFirstWithCache(request, API_CACHE))
     return
   }
 
-  // Navigation — network first, cache fallback
   if (request.mode === 'navigate') {
     event.respondWith(networkFirstWithCache(request, CACHE_NAME))
     return
   }
 
-  // Static assets (fonts, images, JS, CSS) — cache first
   if (
     request.destination === 'style' ||
     request.destination === 'script' ||
@@ -57,22 +54,21 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // Everything else — network first
   event.respondWith(networkFirstWithCache(request, CACHE_NAME))
 })
 
 async function networkFirstWithCache(request, cacheName) {
   try {
     const response = await fetch(request)
-    if (response.ok) {
+    if (response.ok && request.method === 'GET') {
       const cache = await caches.open(cacheName)
       cache.put(request, response.clone())
     }
     return response
   } catch {
+    if (request.method !== 'GET') return new Response('Error', { status: 500 })
     const cached = await caches.match(request)
     if (cached) return cached
-    // Offline fallback — try to show cached homepage
     if (request.mode === 'navigate') {
       const fallback = await caches.match('/')
       if (fallback) return fallback
@@ -84,6 +80,7 @@ async function networkFirstWithCache(request, cacheName) {
 async function cacheFirst(request) {
   const cached = await caches.match(request)
   if (cached) return cached
+  if (request.method !== 'GET') return fetch(request)
   try {
     const response = await fetch(request)
     if (response.ok) {
@@ -98,18 +95,63 @@ async function cacheFirst(request) {
 
 self.addEventListener('push', (event) => {
   if (!event.data) return
-  const data = event.data.json()
+
+  const payload = event.data.json()
+
   const options = {
-    body: data.body,
-    icon: data.icon || '/favicon/web-app-manifest-192x192.png',
-    badge: data.badge || '/favicon/web-app-manifest-192x192.png',
-    vibrate: data.vibrate || [100, 50, 100],
-    data: { dateOfArrival: Date.now(), primaryKey: '2' },
+    body:               payload.body               ?? 'You have a new notification',
+    icon:               payload.icon               ?? '/favicon/web-app-manifest-192x192.png',
+    badge:              payload.badge              ?? '/favicon/favicon-96x96.png',
+    image:              payload.image              ?? null,
+    data:               payload.data               ?? { url: '/' },
+    actions:            payload.actions            ?? [],
+    tag:                payload.tag                ?? 'default',
+    renotify:           payload.renotify           ?? false,
+    requireInteraction: payload.requireInteraction ?? false,
+    silent:             payload.silent             ?? false,
+    vibrate:            payload.vibrate            ?? [200, 100, 200],
+    timestamp:          payload.timestamp          ?? Date.now(),
   }
-  event.waitUntil(self.registration.showNotification(data.title, options))
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title ?? 'ResultSahulat', options)
+  )
 })
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  event.waitUntil(clients.openWindow('/'))
+
+  const data = event.notification.data
+  const action = event.action
+  let urlToOpen = '/'
+
+  if (action === 'view') {
+    urlToOpen = data?.url ?? '/'
+  } else if (action === 'dismiss') {
+    return
+  } else {
+    urlToOpen = data?.url ?? '/'
+  }
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if (client.url.includes(urlToOpen) && 'focus' in client) {
+          return client.focus()
+        }
+      }
+      return clients.openWindow(urlToOpen)
+    })
+  )
+})
+
+self.addEventListener('notificationclose', (event) => {
+  const data = event.notification.data
+  if (data) {
+    fetch('/api/analytics/notification-dismissed', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: data.url, timestamp: Date.now() }),
+    }).catch(() => {})
+  }
 })

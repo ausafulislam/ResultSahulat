@@ -61,6 +61,9 @@ lib/
 | `/class11` | Class 11 result finder (BIEK, with faculty/result type) |
 | `/class12` | Class 12 result finder (BIEK, with faculty/result type) |
 | `/history` | Search history viewer with cache statistics |
+| `/admin` | Admin dashboard with analytics, charts, and subscriber stats |
+| `/admin/notifications` | Send push notifications with templates, icons, banner, actions |
+| `/admin/activity` | Audit log of all admin actions with pagination |
 
 ## Key Features
 
@@ -76,6 +79,7 @@ lib/
 - **Horizontal scroll card** — card maintains landscape layout on mobile
 - **PWA install drawer** — bottom sheet prompts install after 5s, hides when installed
 - **Footer install branding** — persistent app install banner in footer, auto-hides on installed PWA
+- **Admin panel** — password-protected dashboard with analytics charts, subscriber management, push notification composer with templates/advanced settings, and activity audit log
 
 ## Environment Variables
 
@@ -85,17 +89,24 @@ Create a `.env.local` file in the frontend directory:
 NEXT_PUBLIC_API_BASE=http://localhost:8000/api
 NEXT_PUBLIC_BASE_URL=https://resultsahulat.vercel.app
 NEXT_PUBLIC_FEEDBACK_URL=https://forms.gle/your-form-link
+NEXT_PUBLIC_VAPID_PUBLIC_KEY=<your-vapid-public-key>  # Web Push
+DATABASE_URL=<postgres-connection-string>               # Neon/Postgres
+ADMIN_USERNAME=<admin-login>                            # First login auto-seeds
+ADMIN_PASSWORD=<admin-password>                         # Delete after first login
+ADMIN_API_KEY=<random-secret>                           # Server-side auth for push
+VAPID_PRIVATE_KEY=<your-vapid-private-key>
+VAPID_SUBJECT=mailto:admin@example.com
 ```
 
 ## Commands
 
 ```bash
-pnpm dev          # Development server on :3000
-pnpm build        # Production build
-pnpm start        # Serve built app
-pnpm lint         # ESLint check
+bun dev           # Development server on :3000
+bun build         # Production build
+bun start         # Serve built app
+bun lint          # ESLint check
 ```
 
 ## Version
 
-2.1.0
+2.2.0

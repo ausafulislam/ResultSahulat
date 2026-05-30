@@ -12,7 +12,7 @@ interface PwaContextValue {
   isIOS: boolean;
   isStandalone: boolean;
   canInstall: boolean | null;
-  handleInstall: () => Promise<void>;
+  handleInstall: () => Promise<'accepted' | 'dismissed' | 'unavailable'>;
 }
 
 const PwaContext = createContext<PwaContextValue>({
@@ -20,7 +20,7 @@ const PwaContext = createContext<PwaContextValue>({
   isIOS: false,
   isStandalone: true,
   canInstall: false,
-  handleInstall: async () => {},
+  handleInstall: async () => 'unavailable' as const,
 });
 
 function getIsIOS(): boolean {
@@ -72,7 +72,7 @@ export function PwaProvider({ children }: { children: ReactNode }) {
         resolved = true;
         setCanInstall(false);
       }
-    }, 10000);
+    }, 15000);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handler);
@@ -81,14 +81,15 @@ export function PwaProvider({ children }: { children: ReactNode }) {
     };
   }, [isStandalone]);
 
-  const handleInstall = useCallback(async () => {
-    if (!deferredPrompt) return;
+  const handleInstall = useCallback(async (): Promise<'accepted' | 'dismissed' | 'unavailable'> => {
+    if (!deferredPrompt) return 'unavailable';
     deferredPrompt.prompt();
     const result = await deferredPrompt.userChoice;
     setDeferredPrompt(null);
     if (result.outcome === 'accepted') {
       setCanInstall(false);
     }
+    return result.outcome;
   }, [deferredPrompt]);
 
   return (

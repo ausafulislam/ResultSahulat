@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback, useRef } from 'react';
 import type { SearchResult } from '@/lib/types';
 import { normalizeResult, calcPercentage } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -20,8 +20,12 @@ import {
   AlertDialogFooter,
   AlertDialogAction,
 } from '@/components/ui/alert-dialog';
+// AlertDialog used for Notifications Blocked guide (instructional/blocking dialog)
+// Popup errors now use Sonner toasts exclusively
+import { toast } from "sonner";
 import Icon from '@/lib/icons';
 import PdfTipDialog from '@/components/PdfTipDialog';
+import { ensurePushSubscription } from '@/lib/notifications';
 
 interface Props {
   results: SearchResult[];
@@ -40,7 +44,8 @@ type SortOption = 'marks-desc' | 'marks-asc' | 'name-asc' | 'name-desc' | 'roll-
 export default function ResultsTable({ results, hasInstitute, searchDetailsHtml, classNum, totalResults, showPdfBtn }: Props) {
   const [sortBy, setSortBy] = useState<SortOption>('marks-desc');
   const [showPdfConfirm, setShowPdfConfirm] = useState(false);
-  const [showPopupError, setShowPopupError] = useState(false);
+  const [showNotificationGuide, setShowNotificationGuide] = useState(false);
+  const pendingPrintRef = useRef(false);
 
   const sortedResults = useMemo(() => {
     const copy = [...results];
@@ -74,11 +79,26 @@ export default function ResultsTable({ results, hasInstitute, searchDetailsHtml,
     return withNorm;
   }, [results, sortBy]);
 
+  const handlePdfDownload = async () => {
+    const subscribed = await ensurePushSubscription();
+    if (subscribed) {
+      setShowPdfConfirm(true);
+    } else if (Notification.permission === 'denied') {
+      pendingPrintRef.current = true;
+      setShowNotificationGuide(true);
+    } else {
+      setShowPdfConfirm(true);
+    }
+  };
+
   const doPrint = useCallback(() => {
     setShowPdfConfirm(false);
     const origin = window.location.origin;
     const pw = window.open('', '_blank');
-    if (!pw) { setShowPopupError(true); return; }
+    if (!pw) {
+      toast.error('Popup blocked', { description: 'Please allow popups in your browser settings to print results' });
+      return;
+    }
     const table = document.getElementById('resultsTable');
     if (!table) return;
     const thead = table.querySelector('thead')?.innerHTML || '';
@@ -149,7 +169,7 @@ export default function ResultsTable({ results, hasInstitute, searchDetailsHtml,
         <div className="mb-4 sm:mb-5 bg-secondary-background rounded-base p-4 sm:p-5 border-2 border-border shadow-shadow flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-5">
           <div className="flex-1 min-w-0" dangerouslySetInnerHTML={{ __html: searchDetailsHtml }} />
           {showPdfBtn && (
-            <Button onClick={() => setShowPdfConfirm(true)} variant="neutral" size="lg" className="shrink-0 w-full sm:w-auto">
+            <Button onClick={handlePdfDownload} variant="neutral" size="lg" className="shrink-0 w-full sm:w-auto">
               <Icon name="cloudDownload" /> Download PDF
             </Button>
           )}
@@ -237,25 +257,36 @@ export default function ResultsTable({ results, hasInstitute, searchDetailsHtml,
         When the print window opens, click on <strong>&quot;Destination&quot;</strong> and select <strong>&quot;Save as PDF&quot;</strong> to download your results.
       </PdfTipDialog>
 
-      {/* Popup Error Dialog */}
-      <AlertDialog open={showPopupError} onOpenChange={setShowPopupError}>
+      {/* Notification Blocked Guide */}
+      <AlertDialog open={showNotificationGuide} onOpenChange={(open) => {
+        setShowNotificationGuide(open);
+        if (!open && pendingPrintRef.current) {
+          pendingPrintRef.current = false;
+          setShowPdfConfirm(true);
+        }
+      }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <div className="w-14 h-14 mx-auto mb-2 bg-danger rounded-base flex items-center justify-center text-3xl text-main-foreground border-2 border-border">
-              <Icon name="alertTriangle" />
+              <Icon name="bellOff" />
             </div>
-            <AlertDialogTitle className="text-center text-lg">Popup Blocked</AlertDialogTitle>
-            <AlertDialogDescription className="text-center text-foreground/70 font-base text-sm">
-              Please allow popups in your browser settings to print the results.
+            <AlertDialogTitle className="text-center text-lg">Notifications Blocked</AlertDialogTitle>
+            <AlertDialogDescription className="text-center text-foreground/70 font-base text-sm space-y-2">
+              <p>To allow notifications:</p>
+              <div className="text-left space-y-1.5 text-xs">
+                <p><strong>Browser:</strong> Site Settings → Notifications → Allow → Reload</p>
+                <p><strong>Mobile App:</strong> Settings → Apps → ResultSahulat → Notifications → Allow</p>
+              </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="sm:justify-center">
             <AlertDialogAction asChild>
-              <Button onClick={() => setShowPopupError(false)}>OK</Button>
+              <Button onClick={() => setShowNotificationGuide(false)}>Got it</Button>
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
     </div>
   );
 }

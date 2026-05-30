@@ -3,6 +3,7 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import { PwaProvider } from "@/lib/pwa";
 
+import { Toaster } from "@/components/ui/sonner";
 import { Analytics } from '@vercel/analytics/next';
 
 const poppins = Poppins({
@@ -112,6 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PwaProvider>
           {children}
         </PwaProvider>
+        <Toaster />
         <Analytics />
       </body>
     </html>

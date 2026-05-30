@@ -2,17 +2,18 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { toast } from "sonner";
 import Icon from '@/lib/icons';
 
 export default function AdminLogin() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError('');
+    setLoading(true);
 
     const res = await fetch('/admin/api/login', {
       method: 'POST',
@@ -20,62 +21,81 @@ export default function AdminLogin() {
       body: JSON.stringify({ username, password }),
     });
 
+    setLoading(false);
+
     if (res.ok) {
       router.push('/admin/dashboard');
     } else {
-      setError('Invalid credentials');
+      toast.error('Login failed', { description: 'Invalid username or password' });
     }
   }
 
   return (
-    <div className="max-w-sm mx-auto px-5 py-20">
-      <div className="bg-background border-2 border-border rounded-base shadow-shadow p-6 sm:p-8">
-        <h1 className="text-xl font-heading text-foreground mb-6 text-center">Admin Login</h1>
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div>
-            <label htmlFor="username" className="text-sm font-base text-foreground/70 mb-1 block">
-              Username
-            </label>
-            <input
-              id="username"
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="w-full px-3 py-2 text-sm font-base text-foreground bg-secondary-background border-2 border-border rounded-base outline-none focus:border-main transition-colors"
-              required
-            />
+    <div className="min-h-screen flex items-center justify-center bg-secondary-background px-4">
+      <div className="w-full max-w-sm">
+        <div className="bg-background border-2 border-border rounded-base shadow-shadow p-6 sm:p-8">
+          <div className="flex flex-col items-center mb-6">
+            <div className="w-14 h-14 rounded-base bg-main border-2 border-border flex items-center justify-center mb-3">
+              <Icon name="shieldCheck" className="text-2xl text-main-foreground" />
+            </div>
+            <h1 className="text-xl font-heading text-foreground">Admin Login</h1>
+            <p className="text-xs font-base text-foreground/50 mt-1">Sign in to manage your site</p>
           </div>
 
-          <div>
-            <label htmlFor="password" className="text-sm font-base text-foreground/70 mb-1 block">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 text-sm font-base text-foreground bg-secondary-background border-2 border-border rounded-base outline-none focus:border-main transition-colors"
-              required
-            />
-          </div>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div>
+              <label htmlFor="username" className="text-xs font-heading text-foreground/70 mb-1.5 block uppercase tracking-wide">
+                Username
+              </label>
+              <input
+                id="username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="w-full h-10 px-3 text-sm font-base text-foreground bg-secondary-background border-2 border-border rounded-base outline-none focus:border-main transition-colors"
+                autoComplete="username"
+                required
+              />
+            </div>
 
-          {error && (
-            <p className="text-sm text-red-500 font-base flex items-center gap-1.5">
-              <Icon name="xCircle" className="text-sm" />
-              {error}
-            </p>
-          )}
+            <div>
+              <label htmlFor="password" className="text-xs font-heading text-foreground/70 mb-1.5 block uppercase tracking-wide">
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full h-10 px-3 text-sm font-base text-foreground bg-secondary-background border-2 border-border rounded-base outline-none focus:border-main transition-colors"
+                autoComplete="current-password"
+                required
+              />
+            </div>
 
-          <button
-            type="submit"
-            className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-base text-main-foreground bg-main border-2 border-border rounded-base shadow-shadow cursor-pointer transition-all hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none"
-          >
-            <Icon name="shieldCheck" className="text-sm" />
-            Sign In
-          </button>
-        </form>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full flex items-center justify-center gap-2 h-10 text-sm font-heading text-main-foreground bg-main border-2 border-border rounded-base shadow-shadow cursor-pointer transition-all hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-x-0 disabled:translate-y-0 disabled:shadow-shadow"
+            >
+              {loading ? (
+                <>
+                  <Icon name="loader" className="text-sm animate-spin" />
+                  Signing in...
+                </>
+              ) : (
+                <>
+                  <Icon name="shieldCheck" className="text-sm" />
+                  Sign In
+                </>
+              )}
+            </button>
+          </form>
+        </div>
+
+        <p className="text-xs font-base text-foreground/40 text-center mt-4">
+          ResultSahulat Admin Panel
+        </p>
       </div>
     </div>
   );

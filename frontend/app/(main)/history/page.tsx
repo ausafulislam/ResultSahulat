@@ -2,6 +2,7 @@
 
 import { useState, useEffect, startTransition } from 'react';
 import Link from 'next/link';
+import { toast } from "sonner";
 import Icon from '@/lib/icons';
 import { Button } from '@/components/ui/button';
 import ResultsTable from '@/components/ResultsTable';
@@ -85,10 +86,10 @@ export default function HistoryPage() {
                     Total cache: {formatSize(totalCacheSize)}
                   </span>
                   <div className="flex gap-2">
-                    <Button variant="neutral" size="sm" onClick={() => { clearCache(); loadData(); }}>
+                    <Button variant="neutral" size="sm" onClick={() => { clearCache(); loadData(); toast('Cache cleared'); }}>
                       <Icon name="trash" /> Clear Cache
                     </Button>
-                    <Button variant="neutral" size="sm" onClick={() => { clearAllData(); loadData(); }}>
+                    <Button variant="neutral" size="sm" onClick={() => { clearAllData(); loadData(); toast('All data cleared'); }}>
                       <Icon name="trashAll" /> Clear All
                     </Button>
                   </div>

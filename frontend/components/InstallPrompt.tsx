@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { toast } from "sonner";
 import Icon from '@/lib/icons';
 import { usePwa } from '@/lib/pwa';
 
@@ -12,6 +13,13 @@ export default function InstallPrompt() {
   useEffect(() => {
     queueMicrotask(() => setMounted(true));
   }, []);
+
+  const onInstall = async () => {
+    const outcome = await handleInstall();
+    if (outcome === 'accepted') {
+      toast.success('App installed!', { description: 'ResultSahulat is now available on your device' });
+    }
+  };
 
   if (!mounted || isStandalone || canInstall !== true) return null;
 
@@ -26,7 +34,7 @@ export default function InstallPrompt() {
           </div>
         </div>
         <button
-          onClick={handleInstall}
+          onClick={onInstall}
           className="flex items-center gap-2 px-4 py-1.5 text-sm font-base text-main-foreground bg-main border-2 border-border rounded-base shadow-shadow cursor-pointer transition-all hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none"
         >
           <Icon name="download" className="text-sm" />

@@ -1,89 +1,40 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import {
   SidebarProvider,
-  Sidebar,
-  SidebarHeader,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarGroupContent,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuButton,
   SidebarInset,
   SidebarTrigger,
-  SidebarFooter,
 } from '@/components/ui/sidebar';
+import AppSidebar from '@/components/AppSidebar';
 import Icon from '@/lib/icons';
-
-const navItems = [
-  { href: '/admin/dashboard', label: 'Dashboard', icon: 'home' },
-  { href: '/admin/notifications', label: 'Notifications', icon: 'megaphone' },
-];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
+  const isLoginPage = pathname === '/admin';
+
+  if (isLoginPage) {
+    return <>{children}</>;
+  }
 
   return (
     <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader>
-          <Link href="/admin/dashboard" className="flex items-center gap-2 px-2 py-1 no-underline">
-            <Image src="/logo.svg" alt="Logo" width={28} height={28} className="rounded-base border-2 border-border shrink-0" />
-            <span className="text-sm font-heading text-foreground">Admin</span>
-          </Link>
-        </SidebarHeader>
-
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Navigation</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {navItems.map((item) => (
-                  <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton asChild isActive={pathname === item.href}>
-                      <Link href={item.href}>
-                        <Icon name={item.icon} />
-                        <span>{item.label}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-
-        <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                onClick={async () => {
-                  await fetch('/admin/api/logout', { method: 'POST' });
-                  router.push('/admin');
-                }}
-              >
-                <button className="flex items-center gap-2 w-full">
-                  <Icon name="x" />
-                  <span>Sign Out</span>
-                </button>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
-      </Sidebar>
-
+      <AppSidebar />
       <SidebarInset>
-        <div className="flex items-center gap-2 px-3 py-1.5 border-b-2 border-border bg-secondary-background">
-          <SidebarTrigger />
-          <span className="text-xs font-base text-foreground/50">Admin Panel</span>
-        </div>
+        <header className="flex h-14 shrink-0 items-center justify-between border-b-2 border-border bg-secondary-background transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
+          <div className="flex items-center gap-2 px-4">
+            <SidebarTrigger className="-ml-1" />
+            <span className="text-xs font-heading text-foreground/60">Admin Panel</span>
+          </div>
+          <Link
+            href="/"
+            className="mr-4 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-heading text-foreground bg-background border-2 border-border rounded-base shadow-shadow no-underline hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all"
+          >
+            <Icon name="arrowLeft" className="text-xs" />
+            Leave Admin Panel
+          </Link>
+        </header>
         <div className="flex-1 p-4 sm:p-6">
           {children}
         </div>

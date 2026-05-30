@@ -124,6 +124,10 @@ Each class config specifies:
 - `get_result_type_options(year)` — Result type dropdown (BIEK only)
 - Board-specific query parameters
 
+## Version
+
+**2.2.0** — supports frontend admin panel, push notification dispatch, subscriber management
+
 ## Deployment
 
 ```bash

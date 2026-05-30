@@ -22,7 +22,7 @@ export default function InstallDrawer() {
   useEffect(() => {
     if (!mounted) return;
     if (isStandalone || canInstall !== true) return;
-    const timer = setTimeout(() => setOpen(true), 10000);
+    const timer = setTimeout(() => setOpen(true), 15000);
     return () => clearTimeout(timer);
   }, [mounted, isStandalone, canInstall]);
 

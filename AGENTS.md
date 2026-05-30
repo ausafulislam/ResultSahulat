@@ -4,17 +4,17 @@
 
 Full-stack board exam result search for BSEK (Classes 9–10) and BIEK (Classes 11–12).
 
-- **Frontend:** `frontend/` — Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, shadcn/ui Radix primitives, pnpm
+- **Frontend:** `frontend/` — Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, shadcn/ui Radix primitives, bun
 - **Backend:** `backend/` — Python 3.12, FastAPI, Uvicorn, SSE streaming via `StreamingResponse`
 
 ## Key commands
 
 ```bash
 # Frontend (from frontend/)
-pnpm dev          # dev server on :3000
-pnpm build        # production build
-pnpm lint         # ESLint (next/core-web-vitals + typescript)
-pnpm start        # serve built app
+bun dev           # dev server on :3000
+bun build         # production build
+bun lint          # ESLint (next/core-web-vitals + typescript)
+bun start         # serve built app
 
 # Backend (from backend/, .venv must be active)
 uvicorn main:app --reload --port 8000
@@ -56,6 +56,28 @@ Path alias: `@/*` → `frontend/*` (set in `tsconfig.json`).
 2. Backend validates and streams results as SSE: `data: {"type":"result", "data":{...}}` then `data: {"type":"complete", "results":[...], "count":N}`
 3. Frontend `lib/api.ts` consumes the stream, calls `onResult` per item, `onComplete` at the end
 4. Results are cached in `localStorage` (roll-by-roll cache + query-to-rollNos mapping)
+
+## Git push verification
+
+When asked to push code to GitHub, FIRST verify the logged-in git account:
+
+```bash
+git config --global user.name
+git config --global user.email
+```
+
+Expected credentials:
+- `user.name` → `ausafulislam`
+- `user.email` → `ausafdev@gmail.com`
+
+Only proceed with `git add`, `commit`, and `push` if both match. If they don't match, set them first:
+
+```bash
+git config --global user.name "ausafulislam"
+git config --global user.email "ausafdev@gmail.com"
+```
+
+Then proceed with add, commit, and push.
 
 ## Important conventions
 
