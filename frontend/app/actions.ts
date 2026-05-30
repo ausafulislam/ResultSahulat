@@ -103,7 +103,7 @@ export async function sendNotification(opts: {
       title,
       body,
       icon: icon || '/favicon/web-app-manifest-192x192.png',
-      badge: badge || '/favicon/favicon-96x96.png',
+      badge: badge || '/favicon/web-app-manifest-192x192.png',
       vibrate: [100, 50, 100],
       data: {
         url: clickUrl || '/',

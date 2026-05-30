@@ -101,7 +101,7 @@ self.addEventListener('push', (event) => {
   const options = {
     body:               payload.body               ?? 'You have a new notification',
     icon:               payload.icon               ?? '/favicon/web-app-manifest-192x192.png',
-    badge:              payload.badge              ?? '/favicon/favicon-96x96.png',
+    badge:              payload.badge              ?? '/favicon/web-app-manifest-192x192.png',
     image:              payload.image              ?? null,
     data:               payload.data               ?? { url: '/' },
     actions:            payload.actions            ?? [],

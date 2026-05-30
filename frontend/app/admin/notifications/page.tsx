@@ -122,7 +122,7 @@ export default function AdminNotifications() {
       body,
       icon: iconUrl ? absoluteUrl(iconUrl) : undefined,
       image: imageUrl ? absoluteUrl(imageUrl) : undefined,
-      badge: absoluteUrl('/favicon/favicon-96x96.png'),
+      badge: absoluteUrl('/favicon/web-app-manifest-192x192.png'),
       clickUrl: absoluteUrl(clickUrl),
       actionViewIcon: absoluteUrl('/favicon/action-view.png'),
       actionDismissIcon: absoluteUrl('/favicon/action-close.png'),
