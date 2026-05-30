@@ -126,7 +126,7 @@ Each class config specifies:
 
 ## Version
 
-**2.2.0** — supports frontend admin panel, push notification dispatch, subscriber management
+**2.3.0** — supports frontend admin panel, push notification dispatch with Urgency: high / TTL:0 headers, subscriber management
 
 ## Deployment
 

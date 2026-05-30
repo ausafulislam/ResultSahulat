@@ -7,29 +7,29 @@ export default function UpdatePrompt() {
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
 
-    let registration: ServiceWorkerRegistration | null = null;
-
     async function register() {
       try {
-        registration = await navigator.serviceWorker.register('/sw.js', {
+        const reg = await navigator.serviceWorker.register('/sw.js', {
           updateViaCache: 'none',
         });
 
-        registration.addEventListener('updatefound', () => {
-          const installing = registration?.installing;
+        reg.addEventListener('updatefound', () => {
+          const installing = reg.installing;
           if (!installing) return;
 
           installing.addEventListener('statechange', () => {
             if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+              const worker = reg.waiting || installing;
+
               toast('New update available', {
                 description: 'Tap Refresh to get the latest version',
                 action: {
                   label: 'Refresh',
                   onClick: () => {
-                    installing.postMessage({ type: 'SKIP_WAITING' });
                     navigator.serviceWorker.addEventListener('controllerchange', () => {
                       window.location.reload();
                     }, { once: true });
+                    worker.postMessage({ type: 'SKIP_WAITING' });
                   },
                 },
                 duration: Infinity,

@@ -30,7 +30,8 @@ A full-stack web application for searching and viewing board examination results
 - **Accessibility** — semantic HTML, ARIA labels, keyboard-navigable dropdowns
 - **Admin panel** — password-protected dashboard at `/admin` with analytics (total/active/expired subscribers, daily growth chart, notification history), push notification composer with templates, icons, banner image, action buttons, tag, requireInteraction, silent mode, and full activity audit log with pagination
 - **Web push notifications** — full Notification API support: icon (192×192), badge (96×96 monochrome), banner image, action buttons (View/Dismiss), tag/renotify, requireInteraction, silent, vibrate pattern, timestamp, click-url navigation
-- **Service worker** — v4 with push event handling, notification click/dismiss analytics, GET-only caching strategy, immediate SW updates
+- **PWA update prompt** — automatic detection of new service worker on deploy, sonner toast with one-tap Refresh to activate the latest version immediately
+- **Service worker** — v5 with push event handling, notification click/dismiss analytics, GET-only caching strategy, message listener for skip-waiting coordination, immediate SW updates
 
 ---
 
@@ -235,7 +236,7 @@ The backend can be deployed on any Python ASGI platform.
 
 ## Version
 
-**2.2.0** — Added admin panel, push notifications, DB-backed auth, analytics dashboard, activity audit log
+**2.3.0** — PWA update prompt via sonner toast, heads-up notifications (Urgency: high, TTL:0, vibrate), dynamic badge URL in admin form, SW v5 with message listener
 
 ---
 

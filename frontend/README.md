@@ -79,6 +79,7 @@ lib/
 - **Horizontal scroll card** — card maintains landscape layout on mobile
 - **PWA install drawer** — bottom sheet prompts install after 5s, hides when installed
 - **Footer install branding** — persistent app install banner in footer, auto-hides on installed PWA
+- **PWA update prompt** — sonner toast notification when a new service worker is detected, with one-tap Refresh to activate the latest version
 - **Admin panel** — password-protected dashboard with analytics charts, subscriber management, push notification composer with templates/advanced settings, and activity audit log
 
 ## Environment Variables
@@ -109,4 +110,4 @@ bun lint          # ESLint check
 
 ## Version
 
-2.2.0
+2.3.0
