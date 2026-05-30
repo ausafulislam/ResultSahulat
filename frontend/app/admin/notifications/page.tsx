@@ -98,6 +98,7 @@ export default function AdminNotifications() {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [iconUrl, setIconUrl] = useState('/favicon/web-app-manifest-192x192.png');
+  const [badgeUrl, setBadgeUrl] = useState('/favicon/badge-128x128.png');
   const [imageUrl, setImageUrl] = useState('/og-image.png');
   const [clickUrl, setClickUrl] = useState('/');
   const [tag, setTag] = useState('');
@@ -122,7 +123,7 @@ export default function AdminNotifications() {
       body,
       icon: iconUrl ? absoluteUrl(iconUrl) : undefined,
       image: imageUrl ? absoluteUrl(imageUrl) : undefined,
-      badge: absoluteUrl('/favicon/web-app-manifest-192x192.png'),
+      badge: badgeUrl ? absoluteUrl(badgeUrl) : undefined,
       clickUrl: absoluteUrl(clickUrl),
       actionViewIcon: absoluteUrl('/favicon/action-view.png'),
       actionDismissIcon: absoluteUrl('/favicon/action-close.png'),
@@ -138,6 +139,7 @@ export default function AdminNotifications() {
       setTitle('');
       setBody('');
       setClickUrl('/');
+      setBadgeUrl('/favicon/badge-128x128.png');
       setTag('');
       setRequireInteraction(false);
       setSilent(false);
@@ -235,7 +237,7 @@ export default function AdminNotifications() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label htmlFor="iconUrl" className="text-xs font-heading text-foreground/70 mb-1.5 block uppercase tracking-wide">
                     Icon URL
@@ -249,7 +251,23 @@ export default function AdminNotifications() {
                     className="w-full h-10 px-3 text-xs font-base text-foreground bg-secondary-background border-2 border-border rounded-base outline-none focus:border-main transition-colors"
                     autoComplete="off"
                   />
-                  <p className="text-[10px] text-foreground/40 mt-1">192×192 PNG recommended. Uses site logo by default.</p>
+                  <p className="text-[10px] text-foreground/40 mt-1">192×192 PNG. Left of notification.</p>
+                </div>
+
+                <div>
+                  <label htmlFor="badgeUrl" className="text-xs font-heading text-foreground/70 mb-1.5 block uppercase tracking-wide">
+                    Badge URL
+                  </label>
+                  <input
+                    id="badgeUrl"
+                    type="text"
+                    value={badgeUrl}
+                    onChange={(e) => setBadgeUrl(e.target.value)}
+                    placeholder="/favicon/badge-128x128.png"
+                    className="w-full h-10 px-3 text-xs font-base text-foreground bg-secondary-background border-2 border-border rounded-base outline-none focus:border-main transition-colors"
+                    autoComplete="off"
+                  />
+                  <p className="text-[10px] text-foreground/40 mt-1">128×128 transparent PNG. Android status bar icon.</p>
                 </div>
 
                 <div>
@@ -265,7 +283,7 @@ export default function AdminNotifications() {
                     className="w-full h-10 px-3 text-xs font-base text-foreground bg-secondary-background border-2 border-border rounded-base outline-none focus:border-main transition-colors"
                     autoComplete="off"
                   />
-                  <p className="text-[10px] text-foreground/40 mt-1">Large banner on expanded notification. 1200×630 recommended.</p>
+                  <p className="text-[10px] text-foreground/40 mt-1">Large banner on expanded notification.</p>
                 </div>
               </div>
 

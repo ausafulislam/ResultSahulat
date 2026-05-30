@@ -103,8 +103,8 @@ export async function sendNotification(opts: {
       title,
       body,
       icon: icon || '/favicon/web-app-manifest-192x192.png',
-      badge: badge || '/favicon/web-app-manifest-192x192.png',
-      vibrate: [100, 50, 100],
+      badge: badge || '/favicon/badge-128x128.png',
+      vibrate: [200, 100, 200, 100, 200],
       data: {
         url: clickUrl || '/',
         dateOfArrival: Date.now(),
@@ -131,7 +131,11 @@ export async function sendNotification(opts: {
             endpoint: row.endpoint,
             keys: { p256dh: row.keys_p256dh, auth: row.keys_auth },
           },
-          payloadStr
+          payloadStr,
+          {
+            headers: { Urgency: 'high' },
+            TTL: 0,
+          }
         );
         sent++;
       } catch (err) {

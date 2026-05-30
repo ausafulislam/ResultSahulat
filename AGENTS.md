@@ -59,7 +59,9 @@ Path alias: `@/*` → `frontend/*` (set in `tsconfig.json`).
 
 ## Git push verification
 
-When asked to push code to GitHub, FIRST verify the logged-in git account:
+Only push to GitHub when the user explicitly asks. NEVER commit, add, or push automatically. Only do so when the user explicitly requests it.
+
+When asked to push, FIRST verify the logged-in git account:
 
 ```bash
 git config --global user.name

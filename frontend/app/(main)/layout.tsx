@@ -2,6 +2,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 import InstallDrawer from "@/components/InstallDrawer";
+import UpdatePrompt from "@/components/UpdatePrompt";
 import JsonLd from "@/components/JsonLd";
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://resultsahulat.vercel.app";
@@ -38,6 +39,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       <main className="flex-1">{children}</main>
       <Footer />
       <BackToTop />
+      <UpdatePrompt />
       <InstallDrawer />
       <JsonLd data={jsonLdOrganization} />
       <JsonLd data={jsonLdWebSite} />

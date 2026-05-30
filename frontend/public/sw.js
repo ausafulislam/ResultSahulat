@@ -1,4 +1,4 @@
-const CACHE_NAME = 'resultsahulat-v4'
+const CACHE_NAME = 'resultsahulat-v5'
 const STATIC_ASSETS = [
   '/',
   '/class9',
@@ -101,12 +101,12 @@ self.addEventListener('push', (event) => {
   const options = {
     body:               payload.body               ?? 'You have a new notification',
     icon:               payload.icon               ?? '/favicon/web-app-manifest-192x192.png',
-    badge:              payload.badge              ?? '/favicon/web-app-manifest-192x192.png',
+    badge:              payload.badge              ?? '/favicon/badge-128x128.png',
     image:              payload.image              ?? null,
     data:               payload.data               ?? { url: '/' },
     actions:            payload.actions            ?? [],
     tag:                payload.tag                ?? 'default',
-    renotify:           payload.renotify           ?? false,
+    renotify:           true,
     requireInteraction: payload.requireInteraction ?? false,
     silent:             payload.silent             ?? false,
     vibrate:            payload.vibrate            ?? [200, 100, 200],
@@ -153,5 +153,11 @@ self.addEventListener('notificationclose', (event) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ url: data.url, timestamp: Date.now() }),
     }).catch(() => {})
+  }
+})
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') {
+    self.skipWaiting()
   }
 })
