@@ -103,7 +103,7 @@ export async function sendNotification(opts: {
       title,
       body,
       icon: icon || '/favicon/web-app-manifest-192x192.png',
-      badge: badge || '/favicon/badge-128x128.png',
+      badge: badge || '/favicon/badge-72x72.png',
       vibrate: [200, 100, 200, 100, 200],
       data: {
         url: clickUrl || '/',
@@ -118,8 +118,8 @@ export async function sendNotification(opts: {
     };
     if (image) payload.image = image;
     if (tag) payload.tag = tag;
-    if (requireInteraction !== undefined) payload.requireInteraction = requireInteraction;
-    if (silent !== undefined) payload.silent = silent;
+    payload.requireInteraction = requireInteraction ?? true;
+    payload.silent = silent ?? false;
 
     const payloadStr = JSON.stringify(payload);
     const deadEndpoints: string[] = [];

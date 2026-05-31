@@ -98,11 +98,11 @@ export default function AdminNotifications() {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [iconUrl, setIconUrl] = useState('/favicon/web-app-manifest-192x192.png');
-  const [badgeUrl, setBadgeUrl] = useState('/favicon/badge-128x128.png');
+  const [badgeUrl, setBadgeUrl] = useState('/favicon/badge-72x72.png');
   const [imageUrl, setImageUrl] = useState('/og-image.png');
   const [clickUrl, setClickUrl] = useState('/');
   const [tag, setTag] = useState('');
-  const [requireInteraction, setRequireInteraction] = useState(false);
+  const [requireInteraction, setRequireInteraction] = useState(true);
   const [silent, setSilent] = useState(false);
   const [sending, setSending] = useState(false);
   const [history, setHistory] = useState<HistoryItem[]>([]);
@@ -139,9 +139,9 @@ export default function AdminNotifications() {
       setTitle('');
       setBody('');
       setClickUrl('/');
-      setBadgeUrl('/favicon/badge-128x128.png');
+      setBadgeUrl('/favicon/badge-72x72.png');
       setTag('');
-      setRequireInteraction(false);
+      setRequireInteraction(true);
       setSilent(false);
       setSelectedTemplate(null);
       loadHistory();
@@ -263,7 +263,7 @@ export default function AdminNotifications() {
                     type="text"
                     value={badgeUrl}
                     onChange={(e) => setBadgeUrl(e.target.value)}
-                    placeholder="/favicon/badge-128x128.png"
+                    placeholder="/favicon/badge-72x72.png"
                     className="w-full h-10 px-3 text-xs font-base text-foreground bg-secondary-background border-2 border-border rounded-base outline-none focus:border-main transition-colors"
                     autoComplete="off"
                   />
