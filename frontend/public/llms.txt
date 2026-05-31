@@ -1,0 +1,52 @@
+# Result Sahulat
+
+> Real-time board exam result search platform for BSEK (Karachi Board, Classes 9–10) and BIEK (Intermediate Board, Classes 11–12). Students can search by roll number, name, or institute code and get results instantly.
+
+## About
+
+ResultSahulat is built and maintained by **Ausaf ul Islam** — a freelance developer creating practical tools for Pakistani students and educators.
+
+## Features
+
+- Search results by roll number (individual or range), student name, or institute code
+- Detailed grade card view for each student
+- Sortable results table with PDF export
+- Individual result cards with image export and social sharing
+- Search history and cache management
+- Works offline (PWA) with install-to-home-screen support
+- Push notifications for result announcements
+- Neobrutalism UI design — bold, clean, and accessible
+
+## Supported Boards
+
+- **BSEK** (Board of Secondary Education Karachi) — Classes 9 & 10 (Matriculation / SSC)
+- **BIEK** (Board of Intermediate Education Karachi) — Classes 11 & 12 (Intermediate / HSC)
+
+For BIEK, students can select their faculty (Pre-Medical, Pre-Engineering, Commerce, Humanities, Science General) and result type (Regular or Private).
+
+## How to Use
+
+1. Visit the class page for your board (Class 9, 10, 11, or 12)
+2. Choose a search method: roll number range, individual roll number, name, or institute code
+3. Select the exam year
+4. For BIEK classes, select your faculty and result type
+5. View results in real time as they load
+6. Export, print, or share results as needed
+
+## Pages
+
+- **Home** — Overview, quick links to all classes, how-it-works guide
+- **Class 9** — BSEK Class 9 result finder
+- **Class 10** — BSEK Class 10 result finder
+- **Class 11** — BIEK Class 11 result finder
+- **Class 12** — BIEK Class 12 result finder
+- **History** — View past searches and cache statistics
+- **Admin** — Admin panel
+
+## Branding
+
+- **Site Name:** ResultSahulat
+- **Owner:** Ausaf ul Islam
+- **Design Theme:** Neobrutalism — bold borders, hard shadows, high contrast
+- **Logo:** Custom SVG with "Result" in dark text and "Sahulat" in blue
+- **Copyright:** All rights reserved

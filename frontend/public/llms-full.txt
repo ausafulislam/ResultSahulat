@@ -1,0 +1,88 @@
+# Result Sahulat — Full Site Overview
+
+## What is ResultSahulat?
+
+ResultSahulat is a web platform that helps students in Karachi, Pakistan find their board exam results quickly and easily. Instead of visiting multiple websites or struggling with slow official portals, students can come to one place and search results for both major boards — BSEK (Matriculation) and BIEK (Intermediate).
+
+The site is designed to be fast, mobile-friendly, and accessible to all students regardless of technical skill.
+
+## Site Owner & Branding
+
+- **Site Name:** ResultSahulat
+- **Owner / Developer:** Ausaf ul Islam
+- **Contact Email:** ausafdev@gmail.com
+- **LinkedIn:** https://www.linkedin.com/in/ausafulislam
+- **GitHub:** https://github.com/ausafulislam
+- **Copyright:** All rights reserved.
+- **Tagline:** Fast and reliable board result search for BSEK and BIEK students across Karachi.
+- **Design Theme:** Neobrutalism — bold borders, hard shadows, high contrast
+- **Logo:** Custom SVG with "Result" in dark text and "Sahulat" in blue
+- **Primary Color:** Blue
+
+## Who Is This For?
+
+- **Students** — looking for their own exam results
+- **Parents** — checking their children's results
+- **Teachers & School Staff** — looking up results for multiple students
+- **Institute Owners** — fetching results for their entire school or college
+
+## Supported Boards & Classes
+
+### BSEK — Board of Secondary Education Karachi
+- **Class 9** (SSC Part 1)
+- **Class 10** (SSC Part 2 / Matriculation)
+- Search by roll number, student name, or institute code
+- No faculty selection needed
+
+### BIEK — Board of Intermediate Education Karachi
+- **Class 11** (HSC Part 1)
+- **Class 12** (HSC Part 2 / Intermediate)
+- Search by roll number, student name, or faculty
+- Faculty options: Pre-Medical, Pre-Engineering, Science General, Commerce, Humanities
+- Result type options: Regular Annual, Private Annual
+
+## How It Works
+
+1. **Choose your class** — Select 9, 10, 11, or 12 from the homepage or navigation
+2. **Pick a search method**:
+   - **Roll Number Range** — Enter a start and end roll number to fetch results for multiple students at once
+   - **Individual** — Look up a single student by their roll number
+   - **Name** — Search by student name within a roll number range
+   - **Institute** — Search by institute code within a roll number range
+3. **Select the year** — Choose the exam year
+4. **For Class 11 & 12** — Select faculty and result type
+5. **View results** — Results appear in real time as they are fetched
+6. **Export or share** — Download as PDF, print, or share via social media
+
+## Key Features Explained
+
+### Real-Time Results
+Results appear one by one as they are found — no waiting for the entire search to finish before seeing data.
+
+### Multiple Search Methods
+Whether you know the exact roll number, want to search by student name, or need results for an entire school, there is a search method for you.
+
+### PDF & Image Export
+Export the results table as a PDF or save individual result cards as images. Useful for printing or sharing on social media.
+
+### Social Sharing
+Share individual results directly to Facebook, Twitter, WhatsApp, LinkedIn, or Telegram.
+
+### Search History
+The site remembers your past searches so you can quickly revisit results without searching again.
+
+### Works Offline
+ResultSahulat can be installed as a Progressive Web App (PWA) on your phone or computer. Previously viewed results are available even without internet.
+
+### Push Notifications
+Subscribe to get notified when new exam results are announced.
+
+## When to Use ResultSahulat
+
+- **Result announcement days** — When BSEK or BIEK release new results, the site is updated to support the latest year
+- **School admissions** — Institute staff can look up results for multiple students during the admission season
+- **Verification** — Quick individual result lookups for verification purposes
+
+## Availability
+
+The site is available 24/7 and works on all devices — desktop, tablet, and mobile. It is deployed on Vercel for fast global access.
