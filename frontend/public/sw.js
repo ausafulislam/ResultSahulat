@@ -1,4 +1,4 @@
-const CACHE_NAME = 'resultsahulat-v5'
+const CACHE_NAME = 'resultsahulat-v6'
 const STATIC_ASSETS = [
   '/',
   '/class9',
