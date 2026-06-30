@@ -26,7 +26,7 @@ export default function HistoryPage() {
     if (entry.searchType === 'range' || entry.searchType === 'individual') {
       const sr = entry.searchType === 'individual' ? entry.startRoll : entry.startRoll;
       const er = entry.searchType === 'individual' ? entry.endRoll : entry.endRoll;
-      const results = getCachedResultsByRange(entry.classNum, sr, er);
+      const results = getCachedResultsByRange(entry.classNum, sr, er, entry.year);
       setSelectedResults(results);
       setSelectedEntry(entry);
     } else if (entry.searchType === 'name' || entry.searchType === 'institute') {

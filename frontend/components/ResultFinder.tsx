@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 import Icon from '@/lib/icons';
 import { getSiteConfig, getDefaultYear, getAnnouncedYears } from '@/lib/config';
+import { siteConfig } from '@/lib/site-config';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -156,11 +157,18 @@ export default function ResultFinder(config: ClassConfig) {
     if (isSearching) return;
     const err = validate();
     if (err) { toast.error(err); scrollToResults(); return; }
-    if (year === String(new Date().getFullYear())) {
-      toast.error('Results not available', { description: `Results for ${year} are not available yet. Please select a previous year.` });
+
+    // --- Option B: block current year if not available in config ---
+    const yearInt = parseInt(year);
+    if (siteConfig.yearAvailability[yearInt]?.[classNum] === false) {
+      toast.info(`${year} results are not available yet`, {
+        description: `Please try the ${yearInt - 1} year instead.`,
+      });
+      setYear(String(yearInt - 1));
       scrollToResults();
       return;
     }
+
     setIsSearching(true);
     setIsLoading(true);
     setStreamedCount(0);
@@ -176,7 +184,7 @@ export default function ResultFinder(config: ClassConfig) {
 
     // --- CACHE CHECK ---
     if (searchType === 'individual') {
-      const cached = getCachedResult(classNum, individualRoll);
+      const cached = getCachedResult(classNum, individualRoll, year);
       if (cached) {
         setIsLoading(false);
         setIsSearching(false);
@@ -187,7 +195,7 @@ export default function ResultFinder(config: ClassConfig) {
         return;
       }
     } else if (searchType === 'range') {
-      const cached = getCachedResultsByRange(classNum, sr, er);
+      const cached = getCachedResultsByRange(classNum, sr, er, year);
       const rangeSize = parseInt(er) - parseInt(sr) + 1;
       if (cached.length === rangeSize) {
         setIsLoading(false);
@@ -227,7 +235,7 @@ export default function ResultFinder(config: ClassConfig) {
           return;
         }
         // Cache all individual roll results
-        saveResultsToCache(classNum, finalResults);
+        saveResultsToCache(classNum, finalResults, year);
         // For name/institute, also cache the query → roll numbers mapping
         if (searchType === 'name' || searchType === 'institute') {
           const rollNos = finalResults.map(r => String(r.rollNo));

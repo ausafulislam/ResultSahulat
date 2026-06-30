@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import Icon from '@/lib/icons';
+import { siteConfig } from '@/lib/site-config';
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -70,18 +71,18 @@ export default function Navbar() {
           </span>
           <div className="overflow-hidden flex-1 relative">
             <div className="inline-block animate-marquee whitespace-nowrap">
-              <span className="mx-4">BSEK Board SSC-I &amp; SSC-II Results Expected in August–September</span>
-              <span className="mx-4">&bull;</span>
-              <span className="mx-4">BIEK Board HSC Part I &amp; Part II Exams in Progress — Stay Updated</span>
-              <span className="mx-4">&bull;</span>
-              <span className="mx-4">Stay tuned for official date announcements on respective board websites</span>
-              <span className="mx-4">&bull;</span>
-              <span className="mx-4">BSEK Board SSC-I &amp; SSC-II Results Expected in August–September</span>
-              <span className="mx-4">&bull;</span>
-              <span className="mx-4">BIEK Board HSC Part I &amp; Part II Exams in Progress — Stay Updated</span>
-              <span className="mx-4">&bull;</span>
-              <span className="mx-4">Stay tuned for official date announcements on respective board websites</span>
-              <span className="mx-4">&bull;</span>
+              {siteConfig.announcements.map((text, i) => (
+                <span key={i}>
+                  <span className="mx-4">{text}</span>
+                  <span className="mx-4">&bull;</span>
+                </span>
+              ))}
+              {siteConfig.announcements.map((text, i) => (
+                <span key={`dup-${i}`}>
+                  <span className="mx-4">{text}</span>
+                  <span className="mx-4">&bull;</span>
+                </span>
+              ))}
             </div>
           </div>
         </div>

@@ -19,8 +19,8 @@ const CACHE_PREFIX = 'result_cache_';
 const QUERY_CACHE_PREFIX = 'query_cache_';
 const HISTORY_KEY = 'search_history_v2';
 
-function getClassCacheKey(classNum: number): string {
-  return `${CACHE_PREFIX}${classNum}`;
+function getClassCacheKey(classNum: number, year?: string): string {
+  return year ? `${CACHE_PREFIX}${classNum}_${year}` : `${CACHE_PREFIX}${classNum}`;
 }
 
 function getQueryCacheKey(classNum: number): string {
@@ -31,18 +31,18 @@ function makeQueryKey(searchType: string, query: string, year: string, faculty?:
   return `${searchType}:${query.toLowerCase().trim()}:${year}:${faculty || ''}:${resultType || ''}`;
 }
 
-export function getCachedResult(classNum: number, rollNo: string): SearchResult | null {
+export function getCachedResult(classNum: number, rollNo: string, year?: string): SearchResult | null {
   try {
-    const data = localStorage.getItem(getClassCacheKey(classNum));
+    const data = localStorage.getItem(getClassCacheKey(classNum, year));
     if (!data) return null;
     const cache = JSON.parse(data);
     return cache[String(rollNo)] || null;
   } catch { return null; }
 }
 
-export function getCachedResultsByRange(classNum: number, startRoll: string, endRoll: string): SearchResult[] {
+export function getCachedResultsByRange(classNum: number, startRoll: string, endRoll: string, year?: string): SearchResult[] {
   try {
-    const data = localStorage.getItem(getClassCacheKey(classNum));
+    const data = localStorage.getItem(getClassCacheKey(classNum, year));
     if (!data) return [];
     const cache = JSON.parse(data);
     const start = parseInt(startRoll);
@@ -65,7 +65,7 @@ export function getCachedResultsByQuery(classNum: number, searchType: string, qu
     const rollNos: string[] | undefined = qCache[qKey];
     if (!rollNos || rollNos.length === 0) return null;
 
-    const rData = localStorage.getItem(getClassCacheKey(classNum));
+    const rData = localStorage.getItem(getClassCacheKey(classNum, year));
     if (!rData) return null;
     const rCache = JSON.parse(rData);
 
@@ -89,9 +89,9 @@ export function saveQueryCache(classNum: number, searchType: string, query: stri
   } catch {}
 }
 
-export function saveResultsToCache(classNum: number, results: SearchResult[]): number {
+export function saveResultsToCache(classNum: number, results: SearchResult[], year?: string): number {
   try {
-    const key = getClassCacheKey(classNum);
+    const key = getClassCacheKey(classNum, year);
     const existing = localStorage.getItem(key);
     const cache = existing ? JSON.parse(existing) : {};
     let added = 0;
@@ -144,15 +144,20 @@ export function getSearchHistory(): SearchHistoryEntry[] {
 
 export function getCacheStats(classNum: number): { total: number; sizeBytes: number; queries: number } {
   try {
-    const rData = localStorage.getItem(getClassCacheKey(classNum));
+    const cy = new Date().getFullYear();
+    const py = cy - 1;
+    const keys = [getClassCacheKey(classNum), `${CACHE_PREFIX}${classNum}_${cy}`, `${CACHE_PREFIX}${classNum}_${py}`];
+    let total = 0, sizeBytes = 0;
+    for (const k of keys) {
+      const d = localStorage.getItem(k);
+      if (d) {
+        sizeBytes += new Blob([d]).size;
+        total += Object.keys(JSON.parse(d)).length;
+      }
+    }
     const qData = localStorage.getItem(getQueryCacheKey(classNum));
-    const rCache = rData ? JSON.parse(rData) : {};
     const qCache = qData ? JSON.parse(qData) : {};
-    return {
-      total: Object.keys(rCache).length,
-      sizeBytes: (rData ? new Blob([rData]).size : 0) + (qData ? new Blob([qData]).size : 0),
-      queries: Object.keys(qCache).length,
-    };
+    return { total, sizeBytes, queries: Object.keys(qCache).length };
   } catch { return { total: 0, sizeBytes: 0, queries: 0 }; }
 }
 
@@ -164,21 +169,29 @@ export function getAllCacheStats(): Record<number, { total: number; sizeBytes: n
   return stats;
 }
 
-export function clearCache(classNum?: number): void {
-  if (classNum) {
-    localStorage.removeItem(getClassCacheKey(classNum));
-    localStorage.removeItem(getQueryCacheKey(classNum));
-  } else {
-    for (const c of [9, 10, 11, 12]) {
+export function clearCache(classNum?: number, year?: string): void {
+  const classes = classNum ? [classNum] : [9, 10, 11, 12];
+  for (const c of classes) {
+    if (year) {
+      localStorage.removeItem(getClassCacheKey(c, year));
+    } else {
+      const cy = new Date().getFullYear();
+      const py = cy - 1;
       localStorage.removeItem(getClassCacheKey(c));
-      localStorage.removeItem(getQueryCacheKey(c));
+      localStorage.removeItem(getClassCacheKey(c, String(cy)));
+      localStorage.removeItem(getClassCacheKey(c, String(py)));
     }
+    localStorage.removeItem(getQueryCacheKey(c));
   }
 }
 
 export function clearAllData(): void {
   for (const c of [9, 10, 11, 12]) {
+    const cy = new Date().getFullYear();
+    const py = cy - 1;
     localStorage.removeItem(getClassCacheKey(c));
+    localStorage.removeItem(getClassCacheKey(c, String(cy)));
+    localStorage.removeItem(getClassCacheKey(c, String(py)));
     localStorage.removeItem(getQueryCacheKey(c));
   }
   localStorage.removeItem(HISTORY_KEY);
