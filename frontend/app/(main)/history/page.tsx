@@ -23,14 +23,15 @@ export default function HistoryPage() {
   useEffect(() => { startTransition(() => { loadData(); }); }, []);
 
   const handleViewResults = (entry: SearchHistoryEntry) => {
+    const yr = entry.year || String(new Date().getFullYear());
     if (entry.searchType === 'range' || entry.searchType === 'individual') {
       const sr = entry.searchType === 'individual' ? entry.startRoll : entry.startRoll;
       const er = entry.searchType === 'individual' ? entry.endRoll : entry.endRoll;
-      const results = getCachedResultsByRange(entry.classNum, sr, er, entry.year);
+      const results = getCachedResultsByRange(entry.classNum, sr, er, yr);
       setSelectedResults(results);
       setSelectedEntry(entry);
     } else if (entry.searchType === 'name' || entry.searchType === 'institute') {
-      const results = getCachedResultsByQuery(entry.classNum, entry.searchType, entry.query, entry.year, entry.faculty, entry.resultType);
+      const results = getCachedResultsByQuery(entry.classNum, entry.searchType, entry.query, yr, entry.faculty, entry.resultType);
       setSelectedResults(results || []);
       setSelectedEntry(entry);
     }

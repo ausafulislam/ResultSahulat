@@ -1,15 +1,17 @@
+import os
 from datetime import datetime
 
-API_TYPE = "biek"
-BASE_URL = "https://api.pksol.com/search"
+API_TYPE = os.getenv("BIEK_API_TYPE")
+BASE_URL = os.getenv("BIEK_API_URL")
+if not API_TYPE:
+    raise ValueError("BIEK_API_TYPE environment variable is not set")
+if not BASE_URL:
+    raise ValueError("BIEK_API_URL environment variable is not set")
+
 CLASS_NUM = 11
 TOTAL_MARKS = 550
-
 MAX_WORKERS = 100
 REQUEST_TIMEOUT = 15
-
-_current_year = datetime.now().year
-AVAILABLE_YEARS = [str(_current_year)]
 
 FACULTY_OPTIONS = {
     "sm": "Pre-Medical",
@@ -26,12 +28,14 @@ def get_result_type_options(year):
     }
 
 DEFAULT_FACULTY = "sm"
-DEFAULT_RESULT_TYPE = f"reg-p1-a-{_current_year}"
+DEFAULT_RESULT_TYPE = f"reg-p1-a-{datetime.now().year}"
+
+BIEK_ADMIN = os.getenv("BIEK_ADMIN")
+if not BIEK_ADMIN:
+    raise ValueError("BIEK_ADMIN environment variable is not set")
 
 BIEK_PARAMS = {
     "faculty": DEFAULT_FACULTY,
     "value": DEFAULT_RESULT_TYPE,
-    "admin": "pksol",
+    "admin": BIEK_ADMIN,
 }
-
-EXTRA_PARAMS = {}

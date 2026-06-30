@@ -39,7 +39,6 @@ export default function Class9Page() {
         classNum={9}
         hasFaculty={false}
         hasInstitute={true}
-        hasFailedSubjects={true}
       />
       <section className="max-w-[1100px] mx-auto px-3 sm:px-5 pb-10">
         <div className="bg-secondary-background rounded-base border-2 border-border shadow-shadow p-5 sm:p-7">

@@ -116,6 +116,15 @@ html {
   animation: marquee 40s linear infinite;
 }
 
+/* Blink animation */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+.animate-blink {
+  animation: blink 1.5s ease-in-out infinite;
+}
+
 /* Print hide */
 @media print {
   .no-print { display: none !important; }

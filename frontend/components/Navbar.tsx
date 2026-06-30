@@ -6,13 +6,21 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import Icon from '@/lib/icons';
 import { siteConfig } from '@/lib/site-config';
+import { getMarqueeTexts } from '@/app/actions';
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [hash, setHash] = useState(() => typeof window !== 'undefined' ? window.location.hash : '');
+  const [announcements, setAnnouncements] = useState<string[] | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pathname = usePathname();
+
+  useEffect(() => {
+    getMarqueeTexts().then((texts) => {
+      if (texts.length > 0) setAnnouncements(texts);
+    });
+  }, []);
 
   useEffect(() => {
     const onPopState = () => setHash(window.location.hash);
@@ -71,13 +79,13 @@ export default function Navbar() {
           </span>
           <div className="overflow-hidden flex-1 relative">
             <div className="inline-block animate-marquee whitespace-nowrap">
-              {siteConfig.announcements.map((text, i) => (
+              {(announcements ?? siteConfig.announcements).map((text, i) => (
                 <span key={i}>
                   <span className="mx-4">{text}</span>
                   <span className="mx-4">&bull;</span>
                 </span>
               ))}
-              {siteConfig.announcements.map((text, i) => (
+              {(announcements ?? siteConfig.announcements).map((text, i) => (
                 <span key={`dup-${i}`}>
                   <span className="mx-4">{text}</span>
                   <span className="mx-4">&bull;</span>

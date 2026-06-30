@@ -19,8 +19,9 @@ import Icon from '@/lib/icons';
 
 const navItems = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: 'home' },
+  { href: '/admin/announcements', label: 'Marquee', icon: 'megaphone' },
   { href: '/admin/subscribers', label: 'Subscribers', icon: 'smartphone' },
-  { href: '/admin/notifications', label: 'Notifications', icon: 'megaphone' },
+  { href: '/admin/notifications', label: 'Notifications', icon: 'bell' },
   { href: '/admin/activity', label: 'Activity Log', icon: 'history' },
 ];
 

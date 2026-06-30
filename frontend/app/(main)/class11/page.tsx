@@ -41,7 +41,6 @@ export default function Class11Page() {
         classNum={11}
         hasFaculty={true}
         hasInstitute={false}
-        hasFailedSubjects={false}
         facultyOptions={{
           sm: 'Pre-Medical',
           se: 'Pre-Engineering',

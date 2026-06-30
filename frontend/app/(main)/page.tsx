@@ -24,7 +24,7 @@ export default function Home() {
         <div className="max-w-[1200px] w-full grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-[60px] items-center relative z-10">
           <div className="text-center lg:text-left">
             <div className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 bg-secondary-background rounded-base text-xs sm:text-sm font-base text-foreground mb-4 sm:mb-7 border-2 border-border shadow-shadow flex-nowrap justify-center">
-              <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-success rounded-base flex-shrink-0" />
+              <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-success rounded-base flex-shrink-0 animate-blink" />
               <span>2026 Results Available</span>
             </div>
             <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-heading leading-[1.15] mb-4 sm:mb-6 text-foreground">

@@ -42,6 +42,36 @@ def _determine_result_status(data, total_marks):
     return "Fail"
 
 
+def _determine_bsek_status(data):
+    # Priority 1: Direct Results field from API (uppercase or lowercase)
+    for key in ("Results", "results"):
+        val = data.get(key)
+        if val and str(val).strip().lower() in ("pass", "fail"):
+            return str(val).strip()
+
+    # Priority 2: Grade field (any casing or plural)
+    for key in ("Grade", "grade", "Grades", "grades"):
+        g = str(data.get(key, "")).strip().upper()
+        bsek_pass_grades = {"A1", "A-ONE", "A", "B", "C", "D"}
+        if g in bsek_pass_grades:
+            return "Pass"
+        if g == "F":
+            return "Fail"
+        if g and g not in ("NONE", "NULL", "", "N/A"):
+            break
+
+    # Priority 3: Percentage fallback (≥33%)
+    obt = data.get("obtmarks", 0)
+    total = data.get("totalmarks", 0)
+    if obt and total:
+        try:
+            return "Pass" if (float(obt) / float(total) * 100) >= 33 else "Fail"
+        except (ValueError, TypeError, ZeroDivisionError):
+            pass
+
+    return "Fail"
+
+
 def _normalize_failed_subjects(data):
     failed = data.get("failedSubjects")
     if failed is None or failed == "NULL" or failed == "None" or failed == []:
@@ -55,25 +85,41 @@ def _normalize_failed_subjects(data):
 
 def _fetch_bsek_result(roll, year, config):
     try:
-        url = f"{config.BASE_URL}?rollNo={roll}&board={config.BOARD}&class={config.CLASS_NUM}&year={year}"
+        url = f"{config.BASE_URL}/{roll}?year={year}&password={config.PASSWORD}"
         logger.debug("BSEK API Request: %s", url)
         response = requests.get(url, timeout=config.REQUEST_TIMEOUT)
 
         if response.status_code == 200:
-            data = response.json()
-            if data and data.get("rollNo") and data.get("studentName", "").strip() != "":
-                data["totalMarks"] = config.TOTAL_MARKS
-
-                if "obtMarks" in data:
-                    try:
-                        data["obtMarks"] = float(data["obtMarks"])
-                    except (ValueError, TypeError):
-                        data["obtMarks"] = 0
-
-                data["result"] = _determine_result_status(data, config.TOTAL_MARKS)
-                data["failedSubjects"] = _normalize_failed_subjects(data)
-
-                return data
+            body = response.json()
+            if body.get("status") == "success":
+                data_list = body.get("data", [])
+                if data_list and len(data_list) > 0:
+                    data = data_list[0]
+                    student_name = (data.get("name") or "").strip()
+                    if student_name:
+                        try:
+                            obt_marks = float(data.get("obtmarks", 0))
+                        except (ValueError, TypeError):
+                            obt_marks = 0
+                        try:
+                            total_marks = float(data.get("totalmarks", config.TOTAL_MARKS))
+                        except (ValueError, TypeError):
+                            total_marks = config.TOTAL_MARKS
+                        result = {
+                            "rollNo": data.get("currentrollno", str(roll)),
+                            "studentName": student_name,
+                            "fatherName": (data.get("fathername") or "").strip(),
+                            "dob": data.get("dob", ""),
+                            "obtMarks": obt_marks,
+                            "totalMarks": total_marks,
+                            "grade": data.get("Grade") or data.get("grade") or data.get("grades") or "N/A",
+                            "instituteCode": (data.get("schoolcode") or "").strip() or "N/A",
+                            "instituteName": data.get("sname", ""),
+                            "result": _determine_bsek_status(data),
+                            "failedSubjects": [],
+                            "classNum": config.CLASS_NUM,
+                        }
+                        return result
         return None
     except requests.exceptions.RequestException:
         return None

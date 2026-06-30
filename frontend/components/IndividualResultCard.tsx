@@ -168,12 +168,16 @@ export default function IndividualResultCard({ result, classNum, hasInstitute }:
             <label className="block text-[10px] text-foreground/60 uppercase tracking-wider mb-1 font-heading">Father&apos;s Name</label>
             <span className="text-sm font-base text-foreground">{r.fatherName}</span>
           </div>
-          {hasInstitute ? (
-            <div>
+          <div>
+            <label className="block text-[10px] text-foreground/60 uppercase tracking-wider mb-1 font-heading">DOB</label>
+            <span className="text-sm font-base text-foreground">{result.dob || '-'}</span>
+          </div>
+          {hasInstitute && (
+            <div className="col-span-4">
               <label className="block text-[10px] text-foreground/60 uppercase tracking-wider mb-1 font-heading">Institute</label>
-              <span className="text-sm font-base text-foreground">{r.instituteCode}</span>
+              <span className="text-sm font-base text-foreground">{r.instituteCode}{result.instituteName ? ` — ${result.instituteName}` : ''}</span>
             </div>
-          ) : <div />}
+          )}
         </div>
 
         {/* Marks Row */}

@@ -11,8 +11,7 @@ import {
 } from '@/lib/cache';
 import { toast } from "sonner";
 import Icon from '@/lib/icons';
-import { getSiteConfig, getDefaultYear, getAnnouncedYears } from '@/lib/config';
-import { siteConfig } from '@/lib/site-config';
+import { getSiteConfig, getDefaultYear, getAnnouncedYears, isYearAvailable } from '@/lib/config';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -37,7 +36,7 @@ function SelectWrapper({ label, icon, value, onValueChange, options, placeholder
         <SelectTrigger>
           <SelectValue placeholder={placeholder || 'Select...'} />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent side="bottom">
           {options.map(([k, v]) => (
             <SelectItem key={k} value={k}>{v}</SelectItem>
           ))}
@@ -58,8 +57,8 @@ export default function ResultFinder(config: ClassConfig) {
   const currentYear = new Date().getFullYear();
   const initYears = useMemo(() => {
     const cfg = getSiteConfig();
-    return getAnnouncedYears(cfg, !hasFaculty).map(String);
-  }, [hasFaculty]);
+    return getAnnouncedYears(cfg, classNum).map(String);
+  }, [classNum]);
 
   const [year, setYear] = useState(() => {
     return initYears.includes(String(currentYear)) ? String(currentYear) : String(getDefaultYear(getSiteConfig()));
@@ -158,9 +157,8 @@ export default function ResultFinder(config: ClassConfig) {
     const err = validate();
     if (err) { toast.error(err); scrollToResults(); return; }
 
-    // --- Option B: block current year if not available in config ---
     const yearInt = parseInt(year);
-    if (siteConfig.yearAvailability[yearInt]?.[classNum] === false) {
+    if (!isYearAvailable(yearInt, classNum)) {
       toast.info(`${year} results are not available yet`, {
         description: `Please try the ${yearInt - 1} year instead.`,
       });

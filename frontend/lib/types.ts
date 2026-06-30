@@ -2,10 +2,12 @@ export interface SearchResult {
   rollNo: string;
   studentName: string;
   fatherName: string;
+  dob?: string;
   obtMarks: number;
   totalMarks: number;
   grade: string;
   instituteCode: string;
+  instituteName?: string;
   result: string;
   failedSubjects: string[] | string;
   classNum: number;
@@ -34,7 +36,6 @@ export interface ClassConfig {
   classNum: number;
   hasFaculty: boolean;
   hasInstitute: boolean;
-  hasFailedSubjects: boolean;
   facultyOptions?: Record<string, string>;
   defaultFaculty?: string;
   resultTypeOptions?: Record<string, string>;

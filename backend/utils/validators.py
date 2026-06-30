@@ -34,11 +34,17 @@ def validate_search_query(search_type, query):
     return True, None
 
 
-def validate_year(year):
+def validate_year(year, class_num=None):
     try:
         year_int = int(year)
         current = datetime.now().year
-        if 2020 <= year_int <= current:
+        if class_num in [9, 10]:
+            from configs import get_class_config
+            config = get_class_config(class_num)
+            min_year = getattr(config, 'MIN_YEAR', 2011)
+        else:
+            min_year = 2020
+        if min_year <= year_int <= current:
             return True, None
         return False, "Invalid year"
     except (ValueError, TypeError):

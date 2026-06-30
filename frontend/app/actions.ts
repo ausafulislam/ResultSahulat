@@ -358,3 +358,46 @@ export async function cleanExpiredSubscribers() {
     return { success: false, error: 'Failed to clean expired subscribers' };
   }
 }
+
+// ───────── Marquee announcements ─────────
+
+export async function getMarqueeTexts(): Promise<string[]> {
+  try {
+    const client = await getPool().connect();
+    const result = await client.query(
+      "SELECT value FROM site_config WHERE key = 'marquee_texts'"
+    );
+    client.release();
+    if (result.rows.length === 0) return [];
+    return JSON.parse(result.rows[0].value) as string[];
+  } catch (error) {
+    console.error('Failed to get marquee texts:', error);
+    return [];
+  }
+}
+
+export async function updateMarqueeTexts(texts: string[]) {
+  try {
+    const client = await getPool().connect();
+    await client.query(
+      `INSERT INTO site_config (key, value) VALUES ('marquee_texts', $1)
+       ON CONFLICT (key) DO UPDATE SET value = $1`,
+      [JSON.stringify(texts)]
+    );
+    client.release();
+
+    try {
+      const actClient = await getPool().connect();
+      await actClient.query(
+        `INSERT INTO admin_activity (username, action, details) VALUES ($1, $2, $3)`,
+        ['admin', 'update_marquee', JSON.stringify({ texts })]
+      );
+      actClient.release();
+    } catch { /* ignore */ }
+
+    return { success: true };
+  } catch (error) {
+    console.error('Failed to update marquee texts:', error);
+    return { success: false, error: 'Failed to update marquee texts' };
+  }
+}

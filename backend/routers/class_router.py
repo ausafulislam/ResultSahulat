@@ -57,7 +57,7 @@ def create_class_router(class_num: int) -> APIRouter:
             if search_type not in ["range", "name", "institute", "individual"]:
                 raise HTTPException(status_code=400, detail="Invalid search type")
 
-            is_valid, error = validate_year(year)
+            is_valid, error = validate_year(year, class_num)
             if not is_valid:
                 raise HTTPException(status_code=400, detail=error)
 

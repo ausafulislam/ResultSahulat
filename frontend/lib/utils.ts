@@ -15,7 +15,6 @@ export interface NormalizedResult {
   grade: string;
   instituteCode: string;
   isPass: boolean;
-  resultStatus: string;
   failedSubjects: string[] | string;
   hasFailed: boolean;
   classNum: number;
@@ -26,12 +25,11 @@ export function normalizeResult(result: SearchResult): NormalizedResult {
     rollNo: result.rollNo || '-',
     studentName: result.studentName || '-',
     fatherName: result.fatherName || '-',
-    grade: result.grade || '-',
+    grade: result.grade ?? '-',
     instituteCode: result.instituteCode || '-',
     obtMarks: result.obtMarks || 0,
     totalMarks: result.totalMarks || 0,
-    isPass: false,
-    resultStatus: 'Fail',
+    isPass: result.result === 'Pass',
     failedSubjects: [],
     hasFailed: false,
     classNum: result.classNum,
@@ -48,12 +46,6 @@ export function normalizeResult(result: SearchResult): NormalizedResult {
   } else {
     r.failedSubjects = String(fs);
     r.hasFailed = true;
-  }
-
-  // Pass/fail is determined by failedSubjects — empty array = Pass
-  if (!r.hasFailed) {
-    r.isPass = true;
-    r.resultStatus = 'Pass';
   }
 
   return r;
