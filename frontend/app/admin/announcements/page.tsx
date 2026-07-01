@@ -6,10 +6,17 @@ import {
   getMarqueeTexts, updateMarqueeTexts,
   getMarqueeStyle, updateMarqueeStyle,
   getMarqueeTemplates, updateMarqueeTemplates,
-  MARQUEE_TEMPLATES_DEFAULT,
 } from '@/app/actions';
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
 import Icon from '@/lib/icons';
+
+const DEFAULT_TEMPLATES = [
+  { id: 'new-results', label: 'New Results', texts: ['✅ Class 10 (Gen Sci) 2026 Results Available!', 'Check your result now on ResultSahulat'] },
+  { id: 'subscribe', label: 'Subscribe Reminder', texts: ['🔔 Subscribe for instant result alerts', 'Get notified when your result is announced'] },
+  { id: 'maintenance', label: 'Maintenance', texts: ['🛠️ Site under maintenance', "We'll be back shortly"] },
+  { id: 'holiday', label: 'Holiday', texts: ['🎉 Holiday Announcement', 'Offices will remain closed'] },
+  { id: 'custom', label: 'Custom', texts: [''] },
+];
 
 const STYLES = [
   { id: 'scroll', label: 'Scroll', icon: 'arrowRight' },
@@ -24,7 +31,7 @@ const STYLES = [
 export default function AdminAnnouncements() {
   const [texts, setTexts] = useState<string[]>(['']);
   const [style, setStyle] = useState('scroll');
-  const [templates, setTemplates] = useState(MARQUEE_TEMPLATES_DEFAULT);
+  const [templates, setTemplates] = useState(DEFAULT_TEMPLATES);
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -37,7 +44,7 @@ export default function AdminAnnouncements() {
     ]).then(([t, s, tmpls]) => {
       setTexts(t.length > 0 ? t : ['']);
       if (s) setStyle(s);
-      setTemplates(tmpls);
+      if (tmpls) setTemplates(tmpls);
       setLoading(false);
     });
   }, []);
@@ -97,7 +104,7 @@ export default function AdminAnnouncements() {
   }
 
   function updateTemplate(id: string, field: string, value: string | string[]) {
-    setTemplates((prev: typeof MARQUEE_TEMPLATES_DEFAULT) =>
+    setTemplates((prev: typeof DEFAULT_TEMPLATES) =>
       prev.map((t: { id: string; label: string; texts: string[] }) =>
         t.id === id ? { ...t, [field]: value } : t
       )

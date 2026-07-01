@@ -442,14 +442,6 @@ export async function updateMarqueeStyle(style: string) {
   }
 }
 
-export const MARQUEE_TEMPLATES_DEFAULT = [
-  { id: 'new-results', label: 'New Results', texts: ['✅ Class 10 (Gen Sci) 2026 Results Available!', 'Check your result now on ResultSahulat'] },
-  { id: 'subscribe', label: 'Subscribe Reminder', texts: ['🔔 Subscribe for instant result alerts', 'Get notified when your result is announced'] },
-  { id: 'maintenance', label: 'Maintenance', texts: ['🛠️ Site under maintenance', 'We\'ll be back shortly'] },
-  { id: 'holiday', label: 'Holiday', texts: ['🎉 Holiday Announcement', 'Offices will remain closed'] },
-  { id: 'custom', label: 'Custom', texts: [''] },
-];
-
 export async function getMarqueeTemplates() {
   try {
     const client = await getPool().connect();
@@ -457,10 +449,10 @@ export async function getMarqueeTemplates() {
       "SELECT value FROM site_config WHERE key = 'marquee_templates'"
     );
     client.release();
-    if (result.rows.length === 0) return MARQUEE_TEMPLATES_DEFAULT;
+    if (result.rows.length === 0) return null;
     return JSON.parse(result.rows[0].value);
   } catch {
-    return MARQUEE_TEMPLATES_DEFAULT;
+    return null;
   }
 }
 
