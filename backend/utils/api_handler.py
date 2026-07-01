@@ -278,7 +278,7 @@ def stream_results(roll_range, year, student_class, faculty=None, result_type=No
             result = future.result()
             if result is None:
                 continue
-            if result.get("_type") == "result":
+            if result.get("_type") != "error":
                 yield ("result", result)
             else:
                 yield ("error", result)
