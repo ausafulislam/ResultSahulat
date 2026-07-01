@@ -6,21 +6,38 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import Icon from '@/lib/icons';
 import { siteConfig } from '@/lib/site-config';
-import { getMarqueeTexts } from '@/app/actions';
+import { getMarqueeTexts, getMarqueeStyle } from '@/app/actions';
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [hash, setHash] = useState(() => typeof window !== 'undefined' ? window.location.hash : '');
   const [announcements, setAnnouncements] = useState<string[] | null>(null);
+  const [animStyle, setAnimStyle] = useState('scroll');
+  const [cycleIdx, setCycleIdx] = useState(0);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cycleTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
     getMarqueeTexts().then((texts) => {
       if (texts.length > 0) setAnnouncements(texts);
     });
+    getMarqueeStyle().then((style) => {
+      if (style) setAnimStyle(style);
+    });
   }, []);
+
+  const items = announcements ?? siteConfig.announcements;
+  const cycleStyles = ['fade', 'blink', 'typewriter', 'slide', 'glow'];
+
+  useEffect(() => {
+    if (!cycleStyles.includes(animStyle) || items.length <= 1) return;
+    cycleTimer.current = setInterval(() => {
+      setCycleIdx((prev) => (prev + 1) % items.length);
+    }, 3000);
+    return () => { if (cycleTimer.current) clearInterval(cycleTimer.current); };
+  }, [animStyle, items.length]);
 
   useEffect(() => {
     const onPopState = () => setHash(window.location.hash);
@@ -77,21 +94,27 @@ export default function Navbar() {
           <span className="inline-flex items-center gap-1.5 shrink-0 mr-3 font-heading uppercase tracking-wider">
             <Icon name="megaphone" className="text-xs sm:text-sm" /> Latest
           </span>
-          <div className="overflow-hidden flex-1 relative">
-            <div className="inline-block animate-marquee whitespace-nowrap">
-              {(announcements ?? siteConfig.announcements).map((text, i) => (
-                <span key={i}>
-                  <span className="mx-4">{text}</span>
-                  <span className="mx-4">&bull;</span>
-                </span>
-              ))}
-              {(announcements ?? siteConfig.announcements).map((text, i) => (
-                <span key={`dup-${i}`}>
-                  <span className="mx-4">{text}</span>
-                  <span className="mx-4">&bull;</span>
-                </span>
-              ))}
-            </div>
+          <div className="overflow-hidden flex-1 relative whitespace-nowrap">
+            {cycleStyles.includes(animStyle) ? (
+              <div className={`marquee-${animStyle} justify-center`}>
+                <span key={cycleIdx}>{items[cycleIdx]}</span>
+              </div>
+            ) : animStyle === 'static' ? (
+              <div className="marquee-static">
+                {items.map((text, i) => (
+                  <span key={i} className="flex items-center gap-4 shrink-0 px-2">{text}{i < items.length - 1 ? <span className="opacity-50">&bull;</span> : null}</span>
+                ))}
+              </div>
+            ) : (
+              <div className="marquee-scroll">
+                {items.map((text, i) => (
+                  <span key={i} className="flex items-center gap-4 shrink-0 px-2">{text}<span className="opacity-50">&bull;</span></span>
+                ))}
+                {items.map((text, i) => (
+                  <span key={`dup-${i}`} className="flex items-center gap-4 shrink-0 px-2">{text}<span className="opacity-50">&bull;</span></span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

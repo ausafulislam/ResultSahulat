@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import Icon from '@/lib/icons';
 import { Button } from '@/components/ui/button';
 import ResultsTable from '@/components/ResultsTable';
-import { getSearchHistory, getCachedResultsByRange, getCachedResultsByQuery, clearCache, clearAllData, getAllCacheStats, type SearchHistoryEntry } from '@/lib/cache';
+import { getSearchHistory, getCachedResultsByRange, getCachedResultsByQuery, clearCache, clearAllData, getAllCacheStats, pruneExpiredCache, type SearchHistoryEntry } from '@/lib/cache';
 import type { SearchResult } from '@/lib/types';
 
 export default function HistoryPage() {
@@ -16,6 +16,7 @@ export default function HistoryPage() {
   const [selectedResults, setSelectedResults] = useState<SearchResult[] | null>(null);
 
   const loadData = () => {
+    pruneExpiredCache();
     setEntries(getSearchHistory());
     setCacheStats(getAllCacheStats());
   };

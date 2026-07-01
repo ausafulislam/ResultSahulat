@@ -401,3 +401,81 @@ export async function updateMarqueeTexts(texts: string[]) {
     return { success: false, error: 'Failed to update marquee texts' };
   }
 }
+
+export async function getMarqueeStyle(): Promise<string> {
+  try {
+    const client = await getPool().connect();
+    const result = await client.query(
+      "SELECT value FROM site_config WHERE key = 'marquee_style'"
+    );
+    client.release();
+    if (result.rows.length === 0) return 'scroll';
+    return result.rows[0].value as string;
+  } catch {
+    return 'scroll';
+  }
+}
+
+export async function updateMarqueeStyle(style: string) {
+  try {
+    const client = await getPool().connect();
+    await client.query(
+      `INSERT INTO site_config (key, value) VALUES ('marquee_style', $1)
+       ON CONFLICT (key) DO UPDATE SET value = $1`,
+      [style]
+    );
+    client.release();
+
+    try {
+      const actClient = await getPool().connect();
+      await actClient.query(
+        `INSERT INTO admin_activity (username, action, details) VALUES ($1, $2, $3)`,
+        ['admin', 'update_marquee_style', JSON.stringify({ style })]
+      );
+      actClient.release();
+    } catch { /* ignore */ }
+
+    return { success: true };
+  } catch (error) {
+    console.error('Failed to update marquee style:', error);
+    return { success: false, error: 'Failed to update marquee style' };
+  }
+}
+
+export const MARQUEE_TEMPLATES_DEFAULT = [
+  { id: 'new-results', label: 'New Results', texts: ['✅ Class 10 (Gen Sci) 2026 Results Available!', 'Check your result now on ResultSahulat'] },
+  { id: 'subscribe', label: 'Subscribe Reminder', texts: ['🔔 Subscribe for instant result alerts', 'Get notified when your result is announced'] },
+  { id: 'maintenance', label: 'Maintenance', texts: ['🛠️ Site under maintenance', 'We\'ll be back shortly'] },
+  { id: 'holiday', label: 'Holiday', texts: ['🎉 Holiday Announcement', 'Offices will remain closed'] },
+  { id: 'custom', label: 'Custom', texts: [''] },
+];
+
+export async function getMarqueeTemplates() {
+  try {
+    const client = await getPool().connect();
+    const result = await client.query(
+      "SELECT value FROM site_config WHERE key = 'marquee_templates'"
+    );
+    client.release();
+    if (result.rows.length === 0) return MARQUEE_TEMPLATES_DEFAULT;
+    return JSON.parse(result.rows[0].value);
+  } catch {
+    return MARQUEE_TEMPLATES_DEFAULT;
+  }
+}
+
+export async function updateMarqueeTemplates(templates: unknown) {
+  try {
+    const client = await getPool().connect();
+    await client.query(
+      `INSERT INTO site_config (key, value) VALUES ('marquee_templates', $1)
+       ON CONFLICT (key) DO UPDATE SET value = $1`,
+      [JSON.stringify(templates)]
+    );
+    client.release();
+    return { success: true };
+  } catch (error) {
+    console.error('Failed to update marquee templates:', error);
+    return { success: false, error: 'Failed to update marquee templates' };
+  }
+}

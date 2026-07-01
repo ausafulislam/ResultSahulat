@@ -9,7 +9,7 @@ export const siteConfig = {
   // Example: { 2026: { 9: true, 10: true } }
 
   announcements: [
-    '✅ BSEK Class 9 & 10 results available now',
-    '🔔 Subscribe to notifications for instant result alerts',
+    '✅ Class 10 (Gen Sci) 2026 Results Available',
+    '🔔 Subscribe for instant result alerts',
   ],
 };

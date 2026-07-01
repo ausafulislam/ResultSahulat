@@ -7,7 +7,7 @@ import { searchResultsStream } from '@/lib/api';
 import {
   getCachedResult, getCachedResultsByRange, getCachedResultsByQuery,
   saveResultsToCache, saveQueryCache,
-  saveSearchHistory,
+  saveSearchHistory, pruneExpiredCache,
 } from '@/lib/cache';
 import { toast } from "sonner";
 import Icon from '@/lib/icons';
@@ -70,6 +70,8 @@ export default function ResultFinder(config: ClassConfig) {
   });
   const [resultTypeOptions, setResultTypeOptions] = useState<Record<string, string>>(config.resultTypeOptions || {});
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => { pruneExpiredCache(); }, []);
 
   const [results, setResults] = useState<SearchResult[] | null>(null);
   const [liveResults, setLiveResults] = useState<SearchResult[]>([]);

@@ -1,7 +1,9 @@
 import type { SearchResult } from './types';
 
-const CACHE_VERSION = 2;
+const CACHE_VERSION = 3;
 const CACHE_VERSION_KEY = 'cache_version';
+const CACHE_TTL = 30 * 24 * 60 * 60 * 1000; // 30 days
+const EXPIRY_KEY = '_expiresAt';
 
 function ensureCacheVersion(): void {
   try {
@@ -13,6 +15,11 @@ function ensureCacheVersion(): void {
       localStorage.setItem(CACHE_VERSION_KEY, String(CACHE_VERSION));
     }
   } catch {}
+}
+
+function _isExpired(cache: Record<string, unknown>): boolean {
+  const expiresAt = cache[EXPIRY_KEY];
+  return !expiresAt || Date.now() > Number(expiresAt);
 }
 
 export interface SearchHistoryEntry {
@@ -46,27 +53,36 @@ function makeQueryKey(searchType: string, query: string, year: string, faculty?:
   return `${searchType}:${query.toLowerCase().trim()}:${year}:${faculty || ''}:${resultType || ''}`;
 }
 
+function _loadAndCheckTTL(key: string): Record<string, unknown> | null {
+  const raw = localStorage.getItem(key);
+  if (!raw) return null;
+  const parsed = JSON.parse(raw);
+  if (_isExpired(parsed)) {
+    localStorage.removeItem(key);
+    return null;
+  }
+  return parsed;
+}
+
 export function getCachedResult(classNum: number, rollNo: string, year?: string): SearchResult | null {
   try {
     ensureCacheVersion();
-    const data = localStorage.getItem(getClassCacheKey(classNum, year));
-    if (!data) return null;
-    const cache = JSON.parse(data);
-    return cache[String(rollNo)] || null;
+    const cache = _loadAndCheckTTL(getClassCacheKey(classNum, year));
+    if (!cache) return null;
+    return (cache[String(rollNo)] as SearchResult) || null;
   } catch { return null; }
 }
 
 export function getCachedResultsByRange(classNum: number, startRoll: string, endRoll: string, year?: string): SearchResult[] {
   try {
     ensureCacheVersion();
-    const data = localStorage.getItem(getClassCacheKey(classNum, year));
-    if (!data) return [];
-    const cache = JSON.parse(data);
+    const cache = _loadAndCheckTTL(getClassCacheKey(classNum, year));
+    if (!cache) return [];
     const start = parseInt(startRoll);
     const end = parseInt(endRoll);
     const results: SearchResult[] = [];
     for (let roll = start; roll <= end; roll++) {
-      const r = cache[String(roll)];
+      const r = cache[String(roll)] as SearchResult | undefined;
       if (r) results.push(r);
     }
     return results;
@@ -83,13 +99,12 @@ export function getCachedResultsByQuery(classNum: number, searchType: string, qu
     const rollNos: string[] | undefined = qCache[qKey];
     if (!rollNos || rollNos.length === 0) return null;
 
-    const rData = localStorage.getItem(getClassCacheKey(classNum, year));
-    if (!rData) return null;
-    const rCache = JSON.parse(rData);
+    const rCache = _loadAndCheckTTL(getClassCacheKey(classNum, year));
+    if (!rCache) return null;
 
     const results: SearchResult[] = [];
     for (const roll of rollNos) {
-      const r = rCache[roll];
+      const r = rCache[roll] as SearchResult | undefined;
       if (r) results.push(r);
     }
     return results.length > 0 ? results : null;
@@ -121,6 +136,7 @@ export function saveResultsToCache(classNum: number, results: SearchResult[], ye
       }
     }
     if (added > 0) {
+      cache[EXPIRY_KEY] = Date.now() + CACHE_TTL;
       localStorage.setItem(key, JSON.stringify(cache));
     }
     return added;
@@ -130,6 +146,25 @@ export function saveResultsToCache(classNum: number, results: SearchResult[], ye
     }
     return 0;
   }
+}
+
+export function pruneExpiredCache(): void {
+  try {
+    for (const c of [9, 10, 11, 12]) {
+      for (const k of getYearCacheKeys(c)) {
+        const d = localStorage.getItem(k);
+        if (!d) continue;
+        try {
+          const parsed = JSON.parse(d);
+          if (_isExpired(parsed)) {
+            localStorage.removeItem(k);
+          }
+        } catch {
+          localStorage.removeItem(k);
+        }
+      }
+    }
+  } catch { /* ignore */ }
 }
 
 export function makeSearchId(classNum: number, searchType: string, startRoll: string, endRoll: string, query: string, year: string, faculty?: string, resultType?: string): string {
@@ -183,7 +218,8 @@ export function getCacheStats(classNum: number): { total: number; sizeBytes: num
       const d = localStorage.getItem(k);
       if (d) {
         sizeBytes += new Blob([d]).size;
-        total += Object.keys(JSON.parse(d)).length;
+        const parsed = JSON.parse(d);
+        total += Object.keys(parsed).filter(key => key !== EXPIRY_KEY).length;
       }
     }
     const qData = localStorage.getItem(getQueryCacheKey(classNum));
