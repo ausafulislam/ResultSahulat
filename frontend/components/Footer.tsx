@@ -61,12 +61,12 @@ export default function Footer() {
           <div>
             <h4 className="text-sm font-heading text-foreground mb-3 uppercase tracking-wider">Connect</h4>
             <div className="flex flex-col gap-2">
-              <a href="https://www.linkedin.com/in/ausafulislam" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground/60 text-sm font-base no-underline hover:text-main transition-colors">
+              <span className="inline-flex items-center gap-2 text-foreground/60 text-sm font-base">
                 <Icon name="linkedin" className="text-lg" /> LinkedIn
-              </a>
-              <a href="https://github.com/ausafulislam" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground/60 text-sm font-base no-underline hover:text-main transition-colors">
+              </span>
+              <span className="inline-flex items-center gap-2 text-foreground/60 text-sm font-base">
                 <Icon name="github" className="text-lg" /> GitHub
-              </a>
+              </span>
               <a href={process.env.NEXT_PUBLIC_FEEDBACK_URL || "https://forms.gle/16xocSnH1T8tqgRb7"} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground/60 text-sm font-base no-underline hover:text-main transition-colors">
                 <Icon name="feedback" className="text-lg" /> Feedback
               </a>
@@ -85,10 +85,7 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} ResultSahulat. All rights reserved.
           </p>
           <p className="text-foreground/50 text-xs font-base">
-            Built by{' '}
-            <a href="https://www.linkedin.com/in/ausafulislam" target="_blank" rel="noopener noreferrer" className="text-main font-heading no-underline hover:underline">
-              ausafulislam
-            </a>
+            Built by <span className="text-main font-heading">Developer</span>
           </p>
         </div>
       </div>
