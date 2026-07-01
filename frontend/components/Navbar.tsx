@@ -14,9 +14,7 @@ export default function Navbar() {
   const [hash, setHash] = useState(() => typeof window !== 'undefined' ? window.location.hash : '');
   const [announcements, setAnnouncements] = useState<string[] | null>(null);
   const [animStyle, setAnimStyle] = useState('scroll');
-  const [cycleIdx, setCycleIdx] = useState(0);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cycleTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -30,13 +28,67 @@ export default function Navbar() {
 
   const items = announcements ?? siteConfig.announcements;
   const cycleStyles = ['fade', 'blink', 'typewriter', 'slide', 'glow'];
+  const animRef = useRef(animStyle);
+  animRef.current = animStyle;
 
+  /* Inject dynamic keyframes so each item gets an equal time slot */
   useEffect(() => {
-    if (!cycleStyles.includes(animStyle) || items.length <= 1) return;
-    cycleTimer.current = setInterval(() => {
-      setCycleIdx((prev) => (prev + 1) % items.length);
-    }, 3000);
-    return () => { if (cycleTimer.current) clearInterval(cycleTimer.current); };
+    const n = items.length;
+    const style = animRef.current;
+    if (!cycleStyles.includes(style) || n <= 1) return;
+    const slot = 100 / n;
+    const margin = slot * 0.12;
+    let kf = `@keyframes dyn-${style} {\n`;
+    for (let i = 0; i < n; i++) {
+      const s = i * slot, mIn = s + margin, mOut = s + slot - margin, e = (i + 1) * slot;
+      kf += `${s}%{opacity:0}\n${mIn}%{opacity:1}\n${mOut}%{opacity:1}\n${e}%{opacity:0}\n`;
+    }
+    kf += '}\n';
+    if (style === 'typewriter') {
+      kf = `@keyframes dyn-${style} {\n`;
+      for (let i = 0; i < n; i++) {
+        const s = i * slot, mIn = s + margin, mOut = s + slot - margin, e = (i + 1) * slot;
+        kf += `${s}%{width:0;opacity:0;border-right-color:transparent}\n${mIn}%{width:100%;opacity:1;border-right-color:currentColor}\n${mOut}%{width:100%;opacity:1;border-right-color:currentColor}\n${e}%{width:100%;opacity:0;border-right-color:transparent}\n`;
+      }
+      kf += '100%{width:100%;opacity:0;border-right-color:transparent}\n}\n';
+    }
+    if (style === 'slide') {
+      kf = `@keyframes dyn-${style} {\n`;
+      for (let i = 0; i < n; i++) {
+        const s = i * slot, mIn = s + margin, mOut = s + slot - margin, e = (i + 1) * slot;
+        kf += `${s}%{transform:translate3d(100%,0,0);opacity:0}\n${mIn}%{transform:translate3d(0,0,0);opacity:1}\n${mOut}%{transform:translate3d(0,0,0);opacity:1}\n${e}%{transform:translate3d(-100%,0,0);opacity:0}\n`;
+      }
+      kf += '100%{transform:translate3d(-100%,0,0);opacity:0}\n}\n';
+    }
+    if (style === 'glow') {
+      kf = `@keyframes dyn-${style} {\n`;
+      for (let i = 0; i < n; i++) {
+        const s = i * slot, mIn = s + margin, mOut = s + slot - margin, e = (i + 1) * slot;
+        kf += `${s}%{opacity:0.3;text-shadow:none}\n${mIn}%{opacity:1;text-shadow:0 0 8px currentColor,0 0 16px currentColor,0 0 24px currentColor}\n${mOut}%{opacity:1;text-shadow:0 0 8px currentColor,0 0 16px currentColor,0 0 24px currentColor}\n${e}%{opacity:0.3;text-shadow:none}\n`;
+      }
+      kf += '100%{opacity:0.3;text-shadow:none}\n}\n';
+    }
+    if (style === 'blink') {
+      kf = `@keyframes dyn-${style} {\n`;
+      for (let i = 0; i < n; i++) {
+        const s = i * slot, mIn = s + margin, mOut = s + slot - margin, e = (i + 1) * slot;
+        kf += `${s}%{opacity:0}\n${mIn}%{opacity:1}\n${mOut}%{opacity:1}\n${e}%{opacity:0}\n`;
+      }
+      kf += '100%{opacity:0}\n}\n';
+    }
+    if (style === 'fade') {
+      kf = `@keyframes dyn-${style} {\n`;
+      for (let i = 0; i < n; i++) {
+        const s = i * slot, mIn = s + margin, mOut = s + slot - margin, e = (i + 1) * slot;
+        kf += `${s}%{opacity:0}\n${mIn}%{opacity:1}\n${mOut}%{opacity:1}\n${e}%{opacity:0}\n`;
+      }
+      kf += '100%{opacity:0}\n}\n';
+    }
+    const el = document.createElement('style');
+    el.id = `dyn-marquee-${style}`;
+    el.textContent = kf;
+    document.head.appendChild(el);
+    return () => { document.getElementById(el.id)?.remove(); };
   }, [animStyle, items.length]);
 
   useEffect(() => {
@@ -94,10 +146,12 @@ export default function Navbar() {
           <span className="inline-flex items-center gap-1.5 shrink-0 mr-3 font-heading uppercase tracking-wider">
             <Icon name="megaphone" className="text-xs sm:text-sm" /> Latest
           </span>
-          <div className="overflow-hidden flex-1 relative whitespace-nowrap">
+          <div className={`overflow-hidden flex-1 relative ${!cycleStyles.includes(animStyle) ? 'whitespace-nowrap' : ''}`}>
             {cycleStyles.includes(animStyle) ? (
-              <div className={`marquee-${animStyle} justify-center`}>
-                <span key={cycleIdx}>{items[cycleIdx]}</span>
+              <div className={`marquee-${animStyle}`} style={{ animationDuration: `${items.length * 4}s` }}>
+                {items.map((text, i) => (
+                  <span key={i} className="shrink-0" style={{ animationName: `dyn-${animStyle}`, animationDuration: `${items.length * 4}s`, animationTimingFunction: 'ease-in-out', animationIterationCount: 'infinite' }}>{text}</span>
+                ))}
               </div>
             ) : animStyle === 'static' ? (
               <div className="marquee-static">
