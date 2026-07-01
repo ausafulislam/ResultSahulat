@@ -13,11 +13,6 @@ export interface SearchResult {
   classNum: number;
 }
 
-export interface SearchResponse {
-  results: SearchResult[];
-  count: number;
-}
-
 export interface ResultTypes {
   [key: string]: string;
 }

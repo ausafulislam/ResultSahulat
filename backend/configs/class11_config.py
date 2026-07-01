@@ -28,14 +28,15 @@ def get_result_type_options(year):
     }
 
 DEFAULT_FACULTY = "sm"
-DEFAULT_RESULT_TYPE = f"reg-p1-a-{datetime.now().year}"
 
 BIEK_ADMIN = os.getenv("BIEK_ADMIN")
 if not BIEK_ADMIN:
     raise ValueError("BIEK_ADMIN environment variable is not set")
 
-BIEK_PARAMS = {
-    "faculty": DEFAULT_FACULTY,
-    "value": DEFAULT_RESULT_TYPE,
-    "admin": BIEK_ADMIN,
-}
+def get_biek_params(year: str | None = None) -> dict:
+    y = year or str(datetime.now().year)
+    return {
+        "faculty": DEFAULT_FACULTY,
+        "value": f"reg-p1-a-{y}",
+        "admin": BIEK_ADMIN,
+    }

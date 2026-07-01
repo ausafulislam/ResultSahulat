@@ -416,6 +416,57 @@ export async function getMarqueeStyle(): Promise<string> {
   }
 }
 
+// ───────── Official Gazette PDFs ─────────
+
+export interface GazetteEntry {
+  id: string;
+  classNum: number;
+  year: string;
+  title: string;
+  pdfUrl: string;
+}
+
+export async function getResultPdfs(): Promise<GazetteEntry[]> {
+  try {
+    const client = await getPool().connect();
+    const result = await client.query(
+      "SELECT value FROM site_config WHERE key = 'result_pdfs'"
+    );
+    client.release();
+    if (result.rows.length === 0) return [];
+    return JSON.parse(result.rows[0].value) as GazetteEntry[];
+  } catch (error) {
+    console.error('Failed to get result PDFs:', error);
+    return [];
+  }
+}
+
+export async function saveResultPdfs(pdfs: GazetteEntry[]) {
+  try {
+    const client = await getPool().connect();
+    await client.query(
+      `INSERT INTO site_config (key, value) VALUES ('result_pdfs', $1)
+       ON CONFLICT (key) DO UPDATE SET value = $1`,
+      [JSON.stringify(pdfs)]
+    );
+    client.release();
+
+    try {
+      const actClient = await getPool().connect();
+      await actClient.query(
+        `INSERT INTO admin_activity (username, action, details) VALUES ($1, $2, $3)`,
+        ['admin', 'update_result_pdfs', JSON.stringify({ count: pdfs.length })]
+      );
+      actClient.release();
+    } catch { /* ignore */ }
+
+    return { success: true };
+  } catch (error) {
+    console.error('Failed to save result PDFs:', error);
+    return { success: false, error: 'Failed to save result PDFs' };
+  }
+}
+
 export async function updateMarqueeStyle(style: string) {
   try {
     const client = await getPool().connect();
@@ -442,32 +493,3 @@ export async function updateMarqueeStyle(style: string) {
   }
 }
 
-export async function getMarqueeTemplates() {
-  try {
-    const client = await getPool().connect();
-    const result = await client.query(
-      "SELECT value FROM site_config WHERE key = 'marquee_templates'"
-    );
-    client.release();
-    if (result.rows.length === 0) return null;
-    return JSON.parse(result.rows[0].value);
-  } catch {
-    return null;
-  }
-}
-
-export async function updateMarqueeTemplates(templates: unknown) {
-  try {
-    const client = await getPool().connect();
-    await client.query(
-      `INSERT INTO site_config (key, value) VALUES ('marquee_templates', $1)
-       ON CONFLICT (key) DO UPDATE SET value = $1`,
-      [JSON.stringify(templates)]
-    );
-    client.release();
-    return { success: true };
-  } catch (error) {
-    console.error('Failed to update marquee templates:', error);
-    return { success: false, error: 'Failed to update marquee templates' };
-  }
-}

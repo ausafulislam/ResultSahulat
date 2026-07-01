@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import Marquee from 'react-fast-marquee';
 import Icon from '@/lib/icons';
 import { siteConfig } from '@/lib/site-config';
 import { getMarqueeTexts, getMarqueeStyle } from '@/app/actions';
@@ -19,11 +20,11 @@ export default function Navbar() {
 
   useEffect(() => {
     getMarqueeTexts().then((texts) => {
-      if (texts.length > 0) setAnnouncements(texts);
-    });
+      if (texts && texts.length > 0) setAnnouncements(texts);
+    }).catch(() => {});
     getMarqueeStyle().then((style) => {
       if (style) setAnimStyle(style);
-    });
+    }).catch(() => {});
   }, []);
 
   const items = announcements ?? siteConfig.announcements;
@@ -144,7 +145,7 @@ export default function Navbar() {
       <div className="bg-main text-main-foreground text-[11px] sm:text-xs font-base border-b-2 border-border overflow-hidden whitespace-nowrap">
         <div className="flex items-center max-w-[1280px] mx-auto px-4 sm:px-6 py-1.5">
           <span className="inline-flex items-center gap-1.5 shrink-0 mr-3 font-heading uppercase tracking-wider">
-            <Icon name="megaphone" className="text-xs sm:text-sm" /> Latest
+            <Icon name="megaphone" className="text-xs sm:text-sm" /> <span className="hidden sm:inline">Latest</span>
           </span>
           <div className={`overflow-hidden flex-1 relative ${!cycleStyles.includes(animStyle) ? 'whitespace-nowrap' : ''}`}>
             {cycleStyles.includes(animStyle) ? (
@@ -160,14 +161,11 @@ export default function Navbar() {
                 ))}
               </div>
             ) : (
-              <div className="marquee-scroll">
+              <Marquee autoFill speed={40} className="flex items-center">
                 {items.map((text, i) => (
-                  <span key={i} className="flex items-center gap-4 shrink-0 px-2">{text}<span className="opacity-50">&bull;</span></span>
+                  <span key={i} className="flex items-center gap-4 shrink-0 px-2 text-main-foreground">{text}{i < items.length - 1 ? <span className="opacity-50">&bull;</span> : null}</span>
                 ))}
-                {items.map((text, i) => (
-                  <span key={`dup-${i}`} className="flex items-center gap-4 shrink-0 px-2">{text}<span className="opacity-50">&bull;</span></span>
-                ))}
-              </div>
+              </Marquee>
             )}
           </div>
         </div>

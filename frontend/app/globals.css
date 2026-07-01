@@ -106,18 +106,6 @@ html {
   }
 }
 
-/* ─── Scroll (infinite seamless scroll) ─── */
-@keyframes marquee-scroll {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(-50%, 0, 0); }
-}
-.marquee-scroll {
-  display: inline-flex;
-  white-space: nowrap;
-  will-change: transform;
-  animation: marquee-scroll 40s linear infinite;
-}
-
 /* ─── Cycle styles: positioning only, animation set dynamically ─── */
 .marquee-fade,
 .marquee-blink,

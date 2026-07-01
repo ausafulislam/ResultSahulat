@@ -12,6 +12,7 @@ import {
 import { toast } from "sonner";
 import Icon from '@/lib/icons';
 import { getSiteConfig, getDefaultYear, getAnnouncedYears, isYearAvailable } from '@/lib/config';
+import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -81,6 +82,7 @@ export default function ResultFinder(config: ClassConfig) {
   const [isSearching, setIsSearching] = useState(false);
   const [searchPerformed, setSearchPerformed] = useState(false);
   const [availableYears] = useState<string[]>(initYears);
+  const [banner, setBanner] = useState<{ type: 'error' | 'warning' | 'info'; title: string; message: string } | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -142,10 +144,11 @@ export default function ResultFinder(config: ClassConfig) {
     } else {
       if (!startRoll || !endRoll) return 'Please enter roll number range';
       if (parseInt(startRoll) > parseInt(endRoll)) return 'Start roll cannot be greater than end roll';
-      if (parseInt(endRoll) - parseInt(startRoll) > 10000) return 'Range too large. Maximum 10000 rolls at a time.';
     }
     if (searchType === 'name' || searchType === 'institute') {
       if (!query.trim()) return `Please enter ${searchType === 'institute' ? 'institute code' : 'name'}`;
+    } else if (searchType === 'range') {
+      if (parseInt(endRoll) - parseInt(startRoll) > 10000) return 'Range too large. Maximum 10000 rolls at a time.';
     }
     return null;
   };
@@ -169,6 +172,7 @@ export default function ResultFinder(config: ClassConfig) {
       return;
     }
 
+    setBanner(null);
     setIsSearching(true);
     setIsLoading(true);
     setStreamedCount(0);
@@ -207,7 +211,7 @@ export default function ResultFinder(config: ClassConfig) {
         return;
       }
     } else if (searchType === 'name' || searchType === 'institute') {
-      const cached = getCachedResultsByQuery(classNum, searchType, query, year, faculty, resultType);
+      const cached = getCachedResultsByQuery(classNum, searchType, query, year, sr, er, faculty, resultType);
       if (cached && cached.length > 0) {
         setIsLoading(false);
         setIsSearching(false);
@@ -227,9 +231,13 @@ export default function ResultFinder(config: ClassConfig) {
         setLiveResults(prev => [...prev, result]);
         setStreamedCount(prev => prev + 1);
       },
-      (finalResults, count) => {
+      (finalResults, count, apiError) => {
         setIsLoading(false);
         setIsSearching(false);
+        if (apiError && count === 0) {
+          setBanner({ type: 'error', title: 'Server busy', message: 'Result server is not responding. Please try again in a few minutes.' });
+          return;
+        }
         if (finalResults.length === 0) {
           toast.error('No results found', { description: 'No results match your search criteria. Try different roll numbers or name.' });
           return;
@@ -239,7 +247,7 @@ export default function ResultFinder(config: ClassConfig) {
         // For name/institute, also cache the query → roll numbers mapping
         if (searchType === 'name' || searchType === 'institute') {
           const rollNos = finalResults.map(r => String(r.rollNo));
-          saveQueryCache(classNum, searchType, query, year, rollNos, faculty, resultType);
+          saveQueryCache(classNum, searchType, query, year, rollNos, sr, er, faculty, resultType);
         }
         saveSearchHistory(classNum, searchType, year, sr, er, query, count, faculty, resultType);
         setResults(finalResults);
@@ -248,10 +256,17 @@ export default function ResultFinder(config: ClassConfig) {
         toast.success(`${count} result${count !== 1 ? 's' : ''} found`, { description: `Class ${classNum} ${year} ${searchType === 'individual' ? 'roll ' + sr : ''}`.trim() });
         scrollToResults();
       },
-      (message) => {
+      (message, persistent) => {
         setIsLoading(false);
         setIsSearching(false);
-        toast.error('Search failed', { description: message || 'Network error. Please check your connection and try again.' });
+        if (persistent) {
+          setBanner({ type: 'error', title: 'Server busy', message });
+        } else {
+          toast.error('Search failed', { description: message || 'Network error. Please check your connection and try again.' });
+        }
+      },
+      (message) => {
+        setBanner({ type: 'warning', title: 'Notice', message });
       },
     );
   };
@@ -333,6 +348,31 @@ export default function ResultFinder(config: ClassConfig) {
               <Icon name={isSearching ? 'loader' : 'search'} className={`${isSearching ? 'animate-spin ' : ''}text-lg sm:text-xl`} />
               {isSearching ? 'Searching...' : 'Search Results'}
             </Button>
+            <p className="mt-2 text-xs sm:text-sm text-foreground/60 text-center">
+              Download the{" "}
+              <Link href="/gazettes" className="text-blue-500 underline hover:text-blue-700 font-medium">
+                gazette
+              </Link>{" "}
+              for Class {classNum} result
+            </p>
+            {banner && (
+              <div className={`rounded-base p-4 border-2 border-border flex items-start gap-3 ${
+                banner.type === 'error' ? 'bg-danger text-main-foreground' :
+                banner.type === 'warning' ? 'bg-[#F59E0B] text-black' :
+                'bg-[#3B82F6] text-white'
+              }`}>
+                <Icon name="alertTriangle" className="shrink-0 mt-0.5" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-heading">{banner.title}</p>
+                  <p className="text-xs opacity-90 mt-0.5">{banner.message}</p>
+                </div>
+                {banner.type !== 'error' && (
+                  <button onClick={() => setBanner(null)} className="shrink-0 opacity-70 hover:opacity-100">
+                    <Icon name="x" />
+                  </button>
+                )}
+              </div>
+            )}
             <div ref={scrollRef} />
           </CardContent>
         </Card>
@@ -433,8 +473,6 @@ export default function ResultFinder(config: ClassConfig) {
           results.length === 1 && searchType === 'individual' ? (
             <IndividualResultCard
               result={results[0]} classNum={classNum} hasInstitute={hasInstitute} hasFaculty={hasFaculty}
-              facultyText={faculty ? config.facultyOptions?.[faculty] : undefined}
-              resultTypeText={resultType ? resultTypeOptions[resultType] : undefined}
             />
           ) : (
             <ResultsTable

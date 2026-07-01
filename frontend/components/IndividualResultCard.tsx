@@ -24,8 +24,6 @@ interface Props {
   classNum: number;
   hasInstitute: boolean;
   hasFaculty?: boolean;
-  facultyText?: string;
-  resultTypeText?: string;
 }
 
 const grades: { min: number; max: number; title: string; emoji: string; message: string; quote: string }[] = [

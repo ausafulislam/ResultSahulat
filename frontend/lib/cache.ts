@@ -19,7 +19,9 @@ function ensureCacheVersion(): void {
 
 function _isExpired(cache: Record<string, unknown>): boolean {
   const expiresAt = cache[EXPIRY_KEY];
-  return !expiresAt || Date.now() > Number(expiresAt);
+  if (!expiresAt) return true;
+  const ts = Number(expiresAt);
+  return isNaN(ts) || Date.now() > ts;
 }
 
 export interface SearchHistoryEntry {
@@ -49,8 +51,8 @@ function getQueryCacheKey(classNum: number): string {
   return `${QUERY_CACHE_PREFIX}${classNum}`;
 }
 
-function makeQueryKey(searchType: string, query: string, year: string, faculty?: string, resultType?: string): string {
-  return `${searchType}:${query.toLowerCase().trim()}:${year}:${faculty || ''}:${resultType || ''}`;
+function makeQueryKey(searchType: string, query: string, year: string, startRoll: string, endRoll: string, faculty?: string, resultType?: string): string {
+  return `${searchType}:${query.toLowerCase().trim()}:${year}:${startRoll}:${endRoll}:${faculty || ''}:${resultType || ''}`;
 }
 
 function _loadAndCheckTTL(key: string): Record<string, unknown> | null {
@@ -89,10 +91,10 @@ export function getCachedResultsByRange(classNum: number, startRoll: string, end
   } catch { return []; }
 }
 
-export function getCachedResultsByQuery(classNum: number, searchType: string, query: string, year: string, faculty?: string, resultType?: string): SearchResult[] | null {
+export function getCachedResultsByQuery(classNum: number, searchType: string, query: string, year: string, startRoll: string, endRoll: string, faculty?: string, resultType?: string): SearchResult[] | null {
   try {
     ensureCacheVersion();
-    const qKey = makeQueryKey(searchType, query, year, faculty, resultType);
+    const qKey = makeQueryKey(searchType, query, year, startRoll, endRoll, faculty, resultType);
     const data = localStorage.getItem(getQueryCacheKey(classNum));
     if (!data) return null;
     const qCache = JSON.parse(data);
@@ -111,9 +113,9 @@ export function getCachedResultsByQuery(classNum: number, searchType: string, qu
   } catch { return null; }
 }
 
-export function saveQueryCache(classNum: number, searchType: string, query: string, year: string, rollNos: string[], faculty?: string, resultType?: string): void {
+export function saveQueryCache(classNum: number, searchType: string, query: string, year: string, rollNos: string[], startRoll: string, endRoll: string, faculty?: string, resultType?: string): void {
   try {
-    const qKey = makeQueryKey(searchType, query, year, faculty, resultType);
+    const qKey = makeQueryKey(searchType, query, year, startRoll, endRoll, faculty, resultType);
     const key = getQueryCacheKey(classNum);
     const existing = localStorage.getItem(key);
     const qCache = existing ? JSON.parse(existing) : {};

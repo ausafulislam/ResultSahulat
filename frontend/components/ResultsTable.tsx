@@ -34,9 +34,6 @@ interface Props {
   classNum: number;
   totalResults: number;
   showPdfBtn?: boolean;
-  hasFaculty?: boolean;
-  facultyText?: string;
-  resultTypeText?: string;
 }
 
 type SortOption = 'marks-desc' | 'marks-asc' | 'name-asc' | 'name-desc' | 'roll-asc' | 'roll-desc' | 'pct-desc' | 'pct-asc';
@@ -64,10 +61,10 @@ export default function ResultsTable({ results, hasInstitute, searchDetailsHtml,
         withNorm.sort((a, b) => b.norm.studentName.localeCompare(a.norm.studentName));
         break;
       case 'roll-asc':
-        withNorm.sort((a, b) => parseInt(a.norm.rollNo) - parseInt(b.norm.rollNo));
+        withNorm.sort((a, b) => (parseInt(a.norm.rollNo) || 0) - (parseInt(b.norm.rollNo) || 0));
         break;
       case 'roll-desc':
-        withNorm.sort((a, b) => parseInt(b.norm.rollNo) - parseInt(a.norm.rollNo));
+        withNorm.sort((a, b) => (parseInt(b.norm.rollNo) || 0) - (parseInt(a.norm.rollNo) || 0));
         break;
       case 'pct-desc':
         withNorm.sort((a, b) => b.pct - a.pct);

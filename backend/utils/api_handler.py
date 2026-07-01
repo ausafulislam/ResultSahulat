@@ -1,23 +1,72 @@
+import json
 import logging
+import time
 import requests
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from configs import get_class_config
 
+logging.basicConfig(level=logging.WARNING, format='%(asctime)s [%(levelname)s] %(name)s: %(message)s')
 logger = logging.getLogger(__name__)
+
+_API_HEALTH = {"bsek": {"dead_since": None, "fails": 0}, "biek": {"dead_since": None, "fails": 0}}
+
+
+def is_api_dead(api_type):
+    s = _API_HEALTH.get(api_type)
+    if not s or not s["dead_since"]:
+        return False
+    if time.time() - s["dead_since"] > 300:
+        s["dead_since"] = None
+        s["fails"] = 0
+        return False
+    return True
+
+
+def mark_api_alive(api_type):
+    if api_type in _API_HEALTH:
+        _API_HEALTH[api_type] = {"dead_since": None, "fails": 0}
+
+
+def mark_api_dead(api_type):
+    if api_type not in _API_HEALTH:
+        return
+    s = _API_HEALTH[api_type]
+    s["fails"] += 1
+    if s["fails"] >= 2:
+        s["dead_since"] = time.time()
 
 
 def fetch_result(roll, year, student_class, faculty=None, result_type=None):
     try:
         config = get_class_config(student_class)
+        api_type = config.API_TYPE
 
-        if config.API_TYPE == "bsek":
-            return _fetch_bsek_result(roll, year, config)
-        elif config.API_TYPE == "biek":
-            return _fetch_biek_result(roll, year, config, faculty, result_type)
+        if is_api_dead(api_type):
+            return {"_type": "error", "code": "server_down"}
 
-        return None
-    except Exception:
-        return None
+        if api_type == "bsek":
+            result = _fetch_bsek_result(roll, year, config)
+        elif api_type == "biek":
+            result = _fetch_biek_result(roll, year, config, faculty, result_type)
+        else:
+            return None
+
+        if result is not None and result.get("_type") != "error":
+            mark_api_alive(api_type)
+            return result
+
+        if result and result.get("code") in ("server_down", "network_error"):
+            mark_api_dead(api_type)
+
+        return result
+
+    except Exception as e:
+        logger.error("Unexpected error fetching roll %s class %s year %s: %s", roll, student_class, year, e)
+        try:
+            mark_api_dead(get_class_config(student_class).API_TYPE)
+        except Exception:
+            pass
+        return {"_type": "error", "code": "server_down"}
 
 
 def _determine_result_status(data, total_marks):
@@ -72,15 +121,17 @@ def _determine_bsek_status(data):
     return "Fail"
 
 
-def _normalize_failed_subjects(data):
-    failed = data.get("failedSubjects")
-    if failed is None or failed == "NULL" or failed == "None" or failed == []:
-        return []
-    if isinstance(failed, str):
-        if failed.upper() == "NULL" or failed.strip() == "":
-            return []
-        return failed
-    return failed
+def _unwrap_bsek_response(body):
+    """Drill through nested {status, data} wrappers until actual student data is found.
+    Handles current nested format, future flat format, and even deeper nesting."""
+    data = body
+    while isinstance(data, dict) and data.get("status") == "success" and "data" in data:
+        inner = data["data"]
+        if isinstance(inner, list) and len(inner) > 0:
+            data = inner[0]
+        else:
+            break
+    return data
 
 
 def _fetch_bsek_result(roll, year, config):
@@ -90,11 +141,17 @@ def _fetch_bsek_result(roll, year, config):
         response = requests.get(url, timeout=config.REQUEST_TIMEOUT)
 
         if response.status_code == 200:
-            body = response.json()
+            try:
+                body = response.json()
+            except json.JSONDecodeError:
+                logger.warning("BSEK returned non-JSON for roll %s year %s", roll, year)
+                return {"_type": "error", "code": "invalid_response"}
+            if not isinstance(body, dict):
+                logger.warning("BSEK returned non-dict response for roll %s year %s", roll, year)
+                return {"_type": "error", "code": "invalid_response"}
             if body.get("status") == "success":
-                data_list = body.get("data", [])
-                if data_list and len(data_list) > 0:
-                    data = data_list[0]
+                data = _unwrap_bsek_response(body)
+                if isinstance(data, dict):
                     student_name = (data.get("name") or "").strip()
                     if student_name:
                         try:
@@ -120,22 +177,25 @@ def _fetch_bsek_result(roll, year, config):
                             "classNum": config.CLASS_NUM,
                         }
                         return result
-        return None
+            return {"_type": "error", "code": "not_found"}
+        return {"_type": "error", "code": "server_down"}
     except requests.exceptions.RequestException:
-        return None
+        logger.warning("BSEK network error for roll %s year %s", roll, year)
+        return {"_type": "error", "code": "network_error"}
 
 
 def _fetch_biek_result(roll, year, config, faculty=None, result_type=None):
     try:
-        faculty = faculty or config.BIEK_PARAMS.get("faculty", "sm")
-        result_type = result_type or config.BIEK_PARAMS.get("value", f"reg-p{config.CLASS_NUM - 10}-a-{year}")
+        biek_params = config.get_biek_params(year)
+        faculty = faculty or biek_params.get("faculty", "sm")
+        result_type = result_type or biek_params.get("value", f"reg-p{config.CLASS_NUM - 10}-a-{year}")
 
         payload = {
             "faculty": faculty,
             "value": result_type,
             "roll_no": str(roll),
             "matric_roll_no": "",
-            "admin": config.BIEK_PARAMS.get("admin", "pksol"),
+            "admin": biek_params.get("admin", "pksol"),
         }
         headers = {"Content-Type": "application/json"}
 
@@ -149,8 +209,15 @@ def _fetch_biek_result(roll, year, config, faculty=None, result_type=None):
         )
 
         if response.status_code == 200:
-            data = response.json()
-            if data and "detail" in data:
+            try:
+                data = response.json()
+            except json.JSONDecodeError:
+                logger.warning("BIEK returned non-JSON for roll %s year %s", roll, year)
+                return {"_type": "error", "code": "invalid_response"}
+            if not isinstance(data, dict):
+                logger.warning("BIEK returned non-dict response for roll %s year %s", roll, year)
+                return {"_type": "error", "code": "invalid_response"}
+            if "detail" in data:
                 detail = data["detail"]
                 student_name = detail.get("applicant_name", "").strip()
                 if student_name:
@@ -188,9 +255,11 @@ def _fetch_biek_result(roll, year, config, faculty=None, result_type=None):
                         "failedSubjects": failed_subjects,
                         "classNum": config.CLASS_NUM,
                     }
-        return None
+            return {"_type": "error", "code": "not_found"}
+        return {"_type": "error", "code": "server_down"}
     except requests.exceptions.RequestException:
-        return None
+        logger.warning("BIEK network error for roll %s year %s", roll, year)
+        return {"_type": "error", "code": "network_error"}
 
 
 def stream_results(roll_range, year, student_class, faculty=None, result_type=None):
@@ -205,13 +274,14 @@ def stream_results(roll_range, year, student_class, faculty=None, result_type=No
             for roll in range(start_roll, end_roll + 1)
         }
 
-        completed = 0
-        total = len(futures)
         for future in as_completed(futures):
-            completed += 1
             result = future.result()
-            if result:
-                yield result
+            if result is None:
+                continue
+            if result.get("_type") == "result":
+                yield ("result", result)
+            else:
+                yield ("error", result)
 
 
 def filter_results(results, search_type, query):

@@ -26,13 +26,13 @@ export default function HistoryPage() {
   const handleViewResults = (entry: SearchHistoryEntry) => {
     const yr = entry.year || String(new Date().getFullYear());
     if (entry.searchType === 'range' || entry.searchType === 'individual') {
-      const sr = entry.searchType === 'individual' ? entry.startRoll : entry.startRoll;
-      const er = entry.searchType === 'individual' ? entry.endRoll : entry.endRoll;
+      const sr = entry.startRoll;
+      const er = entry.searchType === 'individual' ? entry.startRoll : entry.endRoll;
       const results = getCachedResultsByRange(entry.classNum, sr, er, yr);
       setSelectedResults(results);
       setSelectedEntry(entry);
     } else if (entry.searchType === 'name' || entry.searchType === 'institute') {
-      const results = getCachedResultsByQuery(entry.classNum, entry.searchType, entry.query, yr, entry.faculty, entry.resultType);
+      const results = getCachedResultsByQuery(entry.classNum, entry.searchType, entry.query, yr, entry.startRoll, entry.endRoll, entry.faculty, entry.resultType);
       setSelectedResults(results || []);
       setSelectedEntry(entry);
     }
@@ -154,14 +154,18 @@ export default function HistoryPage() {
                     <Icon name="arrowLeft" /> Back
                   </Button>
                   <div className="text-sm font-heading text-foreground">
-                    Class {selectedEntry.classNum} &middot; {typeLabels[selectedEntry.searchType]} &middot; {selectedEntry.date}
+                    Class {selectedEntry.classNum} &middot; {typeLabels[selectedEntry.searchType]}
+                    {selectedEntry.searchType === 'range' && <> &middot; {selectedEntry.startRoll} &ndash; {selectedEntry.endRoll}</>}
+                    {selectedEntry.searchType === 'individual' && <> &middot; Roll #{selectedEntry.startRoll}</>}
+                    {(selectedEntry.searchType === 'name' || selectedEntry.searchType === 'institute') && <> &middot; &quot;{selectedEntry.query}&quot;</>}
+                    &middot; {selectedEntry.date}
                   </div>
                 </div>
                 {selectedResults && selectedResults.length > 0 ? (
                   <ResultsTable
                     results={selectedResults}
-                    hasInstitute={true}
-                    searchDetailsHtml={`<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:0.85rem"><span style="font-weight:600">${selectedResults.length} cached results</span><span style="color:var(--foreground)">from ${selectedEntry.startRoll} to ${selectedEntry.endRoll}</span></div>`}
+                    hasInstitute={selectedEntry.classNum <= 10}
+                    searchDetailsHtml={`<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:0.85rem"><span style="font-weight:600">${selectedResults.length} cached results</span><span style="color:var(--foreground)">${selectedEntry.searchType === 'name' || selectedEntry.searchType === 'institute' ? `&quot;${selectedEntry.query}&quot;` : selectedEntry.searchType === 'individual' ? `Roll #${selectedEntry.startRoll}` : `${selectedEntry.startRoll} &ndash; ${selectedEntry.endRoll}`} &middot; ${selectedEntry.year}</span></div>`}
                     classNum={selectedEntry.classNum}
                     totalResults={selectedResults.length}
                     showPdfBtn={true}

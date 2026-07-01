@@ -29,6 +29,7 @@ export default function Footer() {
                 { href: '/class10', label: 'Class 10' },
                 { href: '/class11', label: 'Class 11' },
                 { href: '/class12', label: 'Class 12' },
+                { href: '/gazettes', label: 'Gazettes' },
               ].map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className="text-foreground/60 text-sm font-base no-underline hover:text-main transition-colors">

@@ -1,29 +1,17 @@
-import type { SearchPayload, SearchResponse, ResultTypes, SearchResult } from './types';
+import type { SearchPayload, ResultTypes, SearchResult } from './types';
 
 let API_BASE = process.env.NEXT_PUBLIC_API_BASE || 'http://localhost:8000/api';
 if (API_BASE && !API_BASE.startsWith('http://') && !API_BASE.startsWith('https://')) {
   API_BASE = `https://${API_BASE}`;
 }
 
-export async function searchResults(classNum: number, payload: SearchPayload): Promise<SearchResponse> {
-  const response = await fetch(`${API_BASE}/search/class${classNum}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.detail || 'Search failed');
-  }
-  return response.json();
-}
-
 export async function searchResultsStream(
   classNum: number,
   payload: SearchPayload,
   onResult: (result: SearchResult) => void,
-  onComplete: (results: SearchResult[], count: number) => void,
-  onError: (message: string) => void,
+  onComplete: (results: SearchResult[], count: number, apiError?: boolean) => void,
+  onError: (message: string, persistent?: boolean) => void,
+  onWarning?: (message: string) => void,
 ): Promise<void> {
   const response = await fetch(`${API_BASE}/search/class${classNum}`, {
     method: 'POST',
@@ -62,9 +50,11 @@ export async function searchResultsStream(
             if (parsed.type === 'result') {
               onResult(parsed.data);
             } else if (parsed.type === 'complete') {
-              onComplete(parsed.results, parsed.count);
+              onComplete(parsed.results, parsed.count, parsed.apiError);
             } else if (parsed.type === 'error') {
-              onError(parsed.message);
+              onError(parsed.message, parsed.persistent);
+            } else if (parsed.type === 'warning') {
+              onWarning?.(parsed.message);
             }
           } catch {
             // skip malformed JSON
