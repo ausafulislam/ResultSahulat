@@ -80,8 +80,7 @@ def create_class_router(class_num: int) -> APIRouter:
                 collected = []
                 queue = asyncio.Queue()
                 loop = asyncio.get_event_loop()
-                errors = {"server_down": 0, "not_found": 0, "invalid_response": 0, "network_error": 0}
-                total_attempted = 0
+                error_count = 0
 
                 def _run_search():
                     try:
@@ -105,29 +104,21 @@ def create_class_router(class_num: int) -> APIRouter:
                             break
                         if msg_type == 'thread_error':
                             raise Exception(payload)
-                        total_attempted += 1
                         if msg_type == 'result' and payload is not None:
                             collected.append(payload)
                             yield f"data: {json.dumps({'type': 'result', 'data': payload})}\n\n"
                         elif msg_type == 'error' and payload is not None:
-                            code = payload.get("code", "unknown")
-                            errors[code] = errors.get(code, 0) + 1
+                            error_count += 1
 
-                    server_down_total = errors.get("server_down", 0) + errors.get("network_error", 0)
-
-                    if total_attempted > 5 and server_down_total == total_attempted:
-                        yield f"data: {json.dumps({'type': 'error', 'message': 'Result server is not responding. Please try again in a few minutes.', 'persistent': True})}\n\n"
-                        return
-
-                    if server_down_total > 0 and len(collected) > 0:
-                        yield f"data: {json.dumps({'type': 'warning', 'message': f'{server_down_total} result(s) could not be loaded due to a server issue.'})}\n\n"
+                    if error_count > 0 and len(collected) > 0:
+                        yield f"data: {json.dumps({'type': 'warning', 'message': f'{error_count} result(s) could not be loaded due to a server issue.'})}\n\n"
 
                     filtered = filter_results(collected, search_type, query)
 
                     if len(filtered) == 0 and len(collected) > 0:
                         yield f"data: {json.dumps({'type': 'warning', 'message': f'Search returned 0 results matching &quot;{query}&quot;. Try a different search.'})}\n\n"
 
-                    yield f"data: {json.dumps({'type': 'complete', 'results': filtered, 'count': len(filtered), 'apiError': server_down_total > 0})}\n\n"
+                    yield f"data: {json.dumps({'type': 'complete', 'results': filtered, 'count': len(filtered)})}\n\n"
 
                 except Exception as e:
                     logger.error("SSE stream error for class %s: %s", class_num, e)

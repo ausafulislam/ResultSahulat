@@ -9,8 +9,8 @@ export async function searchResultsStream(
   classNum: number,
   payload: SearchPayload,
   onResult: (result: SearchResult) => void,
-  onComplete: (results: SearchResult[], count: number, apiError?: boolean) => void,
-  onError: (message: string, persistent?: boolean) => void,
+  onComplete: (results: SearchResult[], count: number) => void,
+  onError: (message: string) => void,
   onWarning?: (message: string) => void,
 ): Promise<void> {
   const response = await fetch(`${API_BASE}/search/class${classNum}`, {
@@ -50,9 +50,9 @@ export async function searchResultsStream(
             if (parsed.type === 'result') {
               onResult(parsed.data);
             } else if (parsed.type === 'complete') {
-              onComplete(parsed.results, parsed.count, parsed.apiError);
+              onComplete(parsed.results, parsed.count);
             } else if (parsed.type === 'error') {
-              onError(parsed.message, parsed.persistent);
+              onError(parsed.message);
             } else if (parsed.type === 'warning') {
               onWarning?.(parsed.message);
             }

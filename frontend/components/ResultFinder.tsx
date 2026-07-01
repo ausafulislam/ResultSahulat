@@ -231,13 +231,9 @@ export default function ResultFinder(config: ClassConfig) {
         setLiveResults(prev => [...prev, result]);
         setStreamedCount(prev => prev + 1);
       },
-      (finalResults, count, apiError) => {
+      (finalResults, count) => {
         setIsLoading(false);
         setIsSearching(false);
-        if (apiError && count === 0) {
-          setBanner({ type: 'error', title: 'Server busy', message: 'Result server is not responding. Please try again in a few minutes.' });
-          return;
-        }
         if (finalResults.length === 0) {
           toast.error('No results found', { description: 'No results match your search criteria. Try different roll numbers or name.' });
           return;
@@ -256,14 +252,10 @@ export default function ResultFinder(config: ClassConfig) {
         toast.success(`${count} result${count !== 1 ? 's' : ''} found`, { description: `Class ${classNum} ${year} ${searchType === 'individual' ? 'roll ' + sr : ''}`.trim() });
         scrollToResults();
       },
-      (message, persistent) => {
+      (message) => {
         setIsLoading(false);
         setIsSearching(false);
-        if (persistent) {
-          setBanner({ type: 'error', title: 'Server busy', message });
-        } else {
-          toast.error('Search failed', { description: message || 'Network error. Please check your connection and try again.' });
-        }
+        toast.error('Search failed', { description: message || 'Network error. Please check your connection and try again.' });
       },
       (message) => {
         setBanner({ type: 'warning', title: 'Notice', message });

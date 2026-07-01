@@ -1,6 +1,5 @@
 import json
 import logging
-import time
 import requests
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from configs import get_class_config
@@ -8,64 +7,25 @@ from configs import get_class_config
 logging.basicConfig(level=logging.WARNING, format='%(asctime)s [%(levelname)s] %(name)s: %(message)s')
 logger = logging.getLogger(__name__)
 
-_API_HEALTH = {"bsek": {"dead_since": None, "fails": 0}, "biek": {"dead_since": None, "fails": 0}}
-
-
-def is_api_dead(api_type):
-    s = _API_HEALTH.get(api_type)
-    if not s or not s["dead_since"]:
-        return False
-    if time.time() - s["dead_since"] > 300:
-        s["dead_since"] = None
-        s["fails"] = 0
-        return False
-    return True
-
-
-def mark_api_alive(api_type):
-    if api_type in _API_HEALTH:
-        _API_HEALTH[api_type] = {"dead_since": None, "fails": 0}
-
-
-def mark_api_dead(api_type):
-    if api_type not in _API_HEALTH:
-        return
-    s = _API_HEALTH[api_type]
-    s["fails"] += 1
-    if s["fails"] >= 2:
-        s["dead_since"] = time.time()
-
 
 def fetch_result(roll, year, student_class, faculty=None, result_type=None):
     try:
         config = get_class_config(student_class)
-        api_type = config.API_TYPE
 
-        if is_api_dead(api_type):
-            return {"_type": "error", "code": "server_down"}
-
-        if api_type == "bsek":
+        if config.API_TYPE == "bsek":
             result = _fetch_bsek_result(roll, year, config)
-        elif api_type == "biek":
+        elif config.API_TYPE == "biek":
             result = _fetch_biek_result(roll, year, config, faculty, result_type)
         else:
             return None
 
         if result is not None and result.get("_type") != "error":
-            mark_api_alive(api_type)
             return result
-
-        if result and result.get("code") in ("server_down", "network_error"):
-            mark_api_dead(api_type)
 
         return result
 
     except Exception as e:
         logger.error("Unexpected error fetching roll %s class %s year %s: %s", roll, student_class, year, e)
-        try:
-            mark_api_dead(get_class_config(student_class).API_TYPE)
-        except Exception:
-            pass
         return {"_type": "error", "code": "server_down"}
 
 
