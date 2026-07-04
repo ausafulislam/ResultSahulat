@@ -1,35 +1,34 @@
-'use client';
-
-import { useEffect, useState } from 'react';
+import type { Metadata } from 'next';
 import { getResultPdfs, type GazetteEntry } from '@/app/actions';
 import Icon from '@/lib/icons';
 
-export default function GazettesPage() {
-  const [entries, setEntries] = useState<GazetteEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://resultsahulat.vercel.app';
 
-  useEffect(() => {
-    getResultPdfs().then((data) => {
-      setEntries(data);
-      setLoading(false);
-    }).catch(() => setLoading(false));
-  }, []);
+export const metadata: Metadata = {
+    title: 'Official Gazettes - BSEK & BIEK Board Gazette PDFs',
+  description:
+    'Download official gazette PDFs published by BSEK (Karachi Board) and BIEK (Intermediate Board). Access SSC and HSC examination gazettes for Classes 9, 10, 11, and 12.',
+  alternates: {
+    canonical: `${baseUrl}/gazettes`,
+  },
+  openGraph: {
+  title: 'Official Gazettes - BSEK & BIEK Board Gazette PDFs',
+    description:
+      'Download official gazette PDFs published by BSEK and BIEK. Access SSC and HSC examination gazettes for all classes.',
+    url: `${baseUrl}/gazettes`,
+  },
+};
+
+export default async function GazettesPage() {
+  const entries = await getResultPdfs();
 
   const grouped = entries.reduce<Record<number, GazetteEntry[]>>((acc, e) => {
     (acc[e.classNum] ??= []).push(e);
     return acc;
   }, {});
 
-  if (loading) {
-    return (
-      <section className="pt-[98px] min-h-[60vh] flex items-center justify-center">
-        <Icon name="loader" className="animate-spin text-2xl text-main" />
-      </section>
-    );
-  }
-
   return (
-    <section className="pt-[150px] px-5 sm:px-8 py-10 sm:py-16 max-w-[1200px] mx-auto min-h-[60vh]">
+    <section className="pt-[130px] sm:pt-[140px] px-5 sm:px-8 py-10 sm:py-16 max-w-[1200px] mx-auto min-h-[60vh]">
       <h1 className="text-2xl sm:text-3xl lg:text-4xl font-heading text-foreground mb-2">Official Gazettes</h1>
       <p className="text-sm sm:text-base font-base text-foreground/60 mb-8">
         Download official gazette PDFs published by the respective boards.

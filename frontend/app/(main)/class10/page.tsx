@@ -4,15 +4,20 @@ import ResultFinder from '@/components/ResultFinder';
 import JsonLd from '@/components/JsonLd';
 import Icon from '@/lib/icons';
 
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://resultsahulat.vercel.app';
+
 export const metadata: Metadata = {
-  title: 'Class 10 Result - BSEK Karachi Board | ResultSahulat',
+  title: 'Class 10 Result - BSEK Karachi Board',
   description:
     'Find Class 10 (SSC / Matric) BSEK Karachi Board exam results. Search by roll number, name, or institute code. Get marks, percentage, and pass/fail status instantly.',
+  alternates: {
+    canonical: `${baseUrl}/class10`,
+  },
   openGraph: {
-    title: 'Class 10 Result - BSEK Karachi Board | ResultSahulat',
+    title: 'Class 10 Result - BSEK Karachi Board',
     description:
       'Find Class 10 (SSC / Matric) BSEK Karachi Board exam results. Search by roll number, name, or institute code.',
-    url: '/class10',
+    url: `${baseUrl}/class10`,
   },
 };
 
@@ -20,7 +25,7 @@ const breadcrumb = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${process.env.NEXT_PUBLIC_BASE_URL || 'https://resultsahulat.vercel.app'}/` },
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
     { '@type': 'ListItem', position: 2, name: 'Class 10 Result' },
   ],
 };

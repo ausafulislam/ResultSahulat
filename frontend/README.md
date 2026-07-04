@@ -20,35 +20,46 @@ Next.js 16 frontend for the ResultSahulat board exam result finder. Built with R
 
 ```
 app/
-├── layout.tsx              Root layout (Navbar, Footer, BackToTop, SEO metadata)
-├── page.tsx                Homepage (hero, about, class cards, how-it-works, FAQ)
+├── layout.tsx              Root layout (Navbar, Footer, BackToTop, PwaProvider, SEO)
+├── (main)/page.tsx         Homepage (hero, about, class cards, how-it-works, FAQ)
 ├── globals.css             Tailwind v4 + neobrutalism theme variables
 ├── error.tsx               Global error boundary
 ├── not-found.tsx           404 page
 ├── sitemap.ts              XML sitemap
+├── manifest.ts             PWA manifest
+├── actions.ts              Server actions (push notifications, DB queries)
+├── middleware.ts            Admin auth middleware
 ├── class{9,10,11,12}/      Per-class result finder pages
-└── history/                Search history + cache stats viewer
+├── history/                Search history + cache stats viewer
+└── admin/                  Admin panel (dashboard, subscribers, notifications, activity, gazettes, announcements)
 
 components/
-├── Navbar.tsx              Fixed top nav, mobile drawer, marquee ticker
-├── Footer.tsx              Site footer with board links, install branding
+├── Navbar.tsx              Fixed top nav, mobile drawer, animated marquee announcements
+├── Footer.tsx              Site footer with board links, install branding, push manager
 ├── InstallPrompt.tsx       Footer install branding (logo + Install button)
 ├── InstallDrawer.tsx       Bottom drawer install prompt (appears after 5s)
 ├── BackToTop.tsx           Scroll-to-top button
+├── UpdatePrompt.tsx        PWA service worker update toast
+├── PushNotificationManager.tsx  Subscribe/unsubscribe push notifications
 ├── ResultFinder.tsx        Core search form, SSE consumer, cache integration
 ├── ResultsTable.tsx        Sortable table with PDF export
-├── IndividualResultCard.tsx Result card with image/PDF export, social sharing
+├── IndividualResultCard.tsx Result card with grade, image export, social sharing
 ├── PdfTipDialog.tsx        Reusable PDF tip dialog
 ├── JsonLd.tsx              JSON-LD structured data component
-└── ui/                     Radix-based UI primitives
+├── AppSidebar.tsx          Admin sidebar navigation
+├── Container.tsx           Admin layout container
+└── ui/                     Radix-based UI primitives (26 components)
 
 lib/
 ├── config.ts               Site config (hardcoded defaults)
-├── api.ts                  SSE stream consumer, API client
-├── cache.ts                localStorage cache + search history
-├── types.ts                Shared TypeScript types
-├── utils.ts                normalizeResult, calcPercentage, printTableHtml
-└── icons.tsx               Lucide icon registry + brand SVG icons
+├── api.ts                  SSE stream consumer, getResultTypes
+├── cache.ts                localStorage caching (roll, range, query) + search history
+├── types.ts                Shared TypeScript types (SearchResult, SearchPayload, ClassConfig)
+├── utils.ts                cn, normalizeResult, calcPercentage
+├── icons.tsx               Lucide icon registry + brand SVG icons
+├── pwa.tsx                 PWA context provider (beforeinstallprompt, iOS detection)
+├── notifications.ts        Push subscription helper (urlBase64ToUint8Array)
+└── site-config.ts          Static site config (year bounds, announcements, restrictions)
 ```
 
 ## Pages

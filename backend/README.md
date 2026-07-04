@@ -17,24 +17,28 @@ FastAPI backend for the ResultSahulat board exam result finder. Handles concurre
 
 ```
 ├── main.py                   App entry point, CORS, router registration, health endpoint
-├── config.py                 Global constants (supported classes, years, timeouts)
+├── config.py                 Global constants (SUPPORTED_CLASSES)
 ├── requirements.txt          Python dependencies
+├── .env                      Environment variables (BSEK/BIEK API keys, URLs)
+├── .env.example              Environment variable template
 ├── routers/
-│   ├── __init__.py           Aggregates all class routers under /api prefix
-│   ├── class_router.py       Router factory (Pydantic models, SSE streaming, validation)
+│   ├── __init__.py           Aggregates all class routers under /api prefix + /api/health
+│   ├── class_router.py       Router factory (Pydantic SearchRequest, SSE streaming, validation)
 │   ├── class9.py             Router for Class 9 (BSEK)
 │   ├── class10.py            Router for Class 10 (BSEK)
 │   ├── class11.py            Router for Class 11 (BIEK)
 │   └── class12.py            Router for Class 12 (BIEK)
 ├── configs/
 │   ├── __init__.py           Dynamic config loader (get_class_config)
-│   ├── class9_config.py      BSEK — GET API, no faculty, has institute
-│   ├── class10_config.py     BSEK — GET API, no faculty, has institute
-│   ├── class11_config.py     BIEK — POST API, has faculty, result types
-│   └── class12_config.py     BIEK — POST API, has faculty, result types
-└── utils/
-    ├── api_handler.py        fetch_result, stream_results (ThreadPoolExecutor), filter_results
-    └── validators.py         Roll range, search query, year, class validation
+│   ├── class9_config.py      BSEK — GET API, no faculty, has institute, TOTAL_MARKS=550
+│   ├── class10_config.py     BSEK — GET API, no faculty, has institute, TOTAL_MARKS=1100
+│   ├── class11_config.py     BIEK — POST API, has faculty, result types, TOTAL_MARKS=550
+│   └── class12_config.py     BIEK — POST API, has faculty, result types, TOTAL_MARKS=1100
+├── utils/
+│   ├── api_handler.py        fetch_result, stream_results (ThreadPoolExecutor), filter_results
+│   └── validators.py         Roll range, search query, year, class validation
+└── migrations/
+    └── 001_site_config.sql   SQLite schema for site_config table (marquee announcements)
 ```
 
 ## API Endpoints
@@ -106,12 +110,11 @@ Interactive API docs: [http://localhost:8000/docs](http://localhost:8000/docs)
 
 ### `config.py`
 
-| Constant | Default | Description |
-|----------|---------|-------------|
+| Constant | Value | Description |
+|----------|-------|-------------|
 | `SUPPORTED_CLASSES` | `[9, 10, 11, 12]` | Enabled classes |
-| `AVAILABLE_YEARS` | Current year | Years available for search |
-| `MAX_WORKERS` | `100` | Concurrent API request threads |
-| `REQUEST_TIMEOUT` | `15` | Per-request timeout in seconds |
+
+Per-class settings (`MAX_WORKERS`, `REQUEST_TIMEOUT`, `TOTAL_MARKS`, `MIN_YEAR`) are defined in each `configs/class{9,10,11,12}_config.py`.
 
 ### Per-Class Config (`configs/class{9,10,11,12}_config.py`)
 

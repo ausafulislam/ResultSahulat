@@ -9,10 +9,7 @@ The site is designed to be fast, mobile-friendly, and accessible to all students
 ## Site Owner & Branding
 
 - **Site Name:** ResultSahulat
-- **Owner / Developer:** Ausaf ul Islam
-- **Contact Email:** ausafdev@gmail.com
-- **LinkedIn:** https://www.linkedin.com/in/ausafulislam
-- **GitHub:** https://github.com/ausafulislam
+- **Owner / Developer:** ResultSahulat
 - **Copyright:** All rights reserved.
 - **Tagline:** Fast and reliable board result search for BSEK and BIEK students across Karachi.
 - **Design Theme:** Neobrutalism — bold borders, hard shadows, high contrast

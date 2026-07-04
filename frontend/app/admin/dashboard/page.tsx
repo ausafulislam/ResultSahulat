@@ -11,8 +11,10 @@ import {
   getDashboardStats,
   getSubscriberGrowth,
   getRecentActivity,
+  triggerDeployHook,
 } from '@/app/actions';
 import Icon from '@/lib/icons';
+import { toast } from "sonner";
 import {
   LineChart,
   Line,
@@ -45,6 +47,7 @@ export default function AdminDashboard() {
   const [growth, setGrowth] = useState<GrowthPoint[]>([]);
   const [activity, setActivity] = useState<ActivityRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deploying, setDeploying] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,6 +65,17 @@ export default function AdminDashboard() {
     })();
     return () => { cancelled = true; };
   }, []);
+
+  async function handleDeploy() {
+    setDeploying(true);
+    const res = await triggerDeployHook();
+    setDeploying(false);
+    if (res.success) {
+      toast.success('Deploy hook triggered', { description: 'Site rebuild started. New static content will be live in ~2 min.' });
+    } else {
+      toast.error('Failed to trigger deploy hook', { description: res.error });
+    }
+  }
 
   const pieData = stats
     ? [
@@ -165,6 +179,14 @@ export default function AdminDashboard() {
               <Icon name="smartphone" className="text-sm" />
               Manage Subscribers
             </Link>
+            <button
+              onClick={handleDeploy}
+              disabled={deploying}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-heading text-foreground bg-secondary-background border-2 border-border rounded-base shadow-shadow hover:translate-x-boxShadowX hover:translate-y-boxShadowY hover:shadow-none transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-x-0 disabled:translate-y-0 disabled:shadow-shadow cursor-pointer"
+            >
+              {deploying ? <Icon name="loader" className="text-sm animate-spin" /> : <Icon name="refresh" className="text-sm" />}
+              {deploying ? 'Rebuilding...' : 'Rebuild Site'}
+            </button>
           </div>
         </div>
 

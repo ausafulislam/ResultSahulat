@@ -4,15 +4,20 @@ import ResultFinder from '@/components/ResultFinder';
 import JsonLd from '@/components/JsonLd';
 import Icon from '@/lib/icons';
 
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://resultsahulat.vercel.app';
+
 export const metadata: Metadata = {
-  title: 'Class 12 Result - BIEK Karachi Board | ResultSahulat',
+  title: 'Class 12 Result - BIEK Karachi Board',
   description:
     'Find Class 12 (HSC Part 2 / Second Year) BIEK Karachi Board exam results. Search by roll number, name, or faculty. Get marks, percentage, and grade instantly.',
+  alternates: {
+    canonical: `${baseUrl}/class12`,
+  },
   openGraph: {
-    title: 'Class 12 Result - BIEK Karachi Board | ResultSahulat',
+    title: 'Class 12 Result - BIEK Karachi Board',
     description:
       'Find Class 12 (HSC Part 2 / Second Year) BIEK Karachi Board exam results. Search by roll number, name, or faculty.',
-    url: '/class12',
+    url: `${baseUrl}/class12`,
   },
 };
 
@@ -20,7 +25,7 @@ const breadcrumb = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${process.env.NEXT_PUBLIC_BASE_URL || 'https://resultsahulat.vercel.app'}/` },
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
     { '@type': 'ListItem', position: 2, name: 'Class 12 Result' },
   ],
 };

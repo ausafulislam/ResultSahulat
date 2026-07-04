@@ -41,56 +41,68 @@ A full-stack web application for searching and viewing board examination results
 ResultSahulat/
 ├── backend/                      # FastAPI backend
 │   ├── main.py                   # App entry point, CORS, router registration
-│   ├── config.py                 # Global constants: supported classes, years, timeouts
+│   ├── config.py                 # Global constants: SUPPORTED_CLASSES
 │   ├── requirements.txt          # Python dependencies
+│   ├── .env                      # BSEK/BIEK API keys, URLs
+│   ├── .env.example              # Environment variable template
 │   ├── routers/
-│   │   ├── __init__.py
+│   │   ├── __init__.py           # Aggregates class routers under /api prefix
 │   │   ├── class_router.py       # Router factory (Pydantic models, SSE streaming)
-│   │   ├── class9.py             # Class 9 router
-│   │   ├── class10.py            # Class 10 router
-│   │   ├── class11.py            # Class 11 router
-│   │   └── class12.py            # Class 12 router
+│   │   ├── class{9,10,11,12}.py  # One-liner factory calls per class
 │   ├── configs/
-│   │   ├── __init__.py
-│   │   ├── class9_config.py      # BSEK config
-│   │   ├── class10_config.py     # BSEK config
-│   │   ├── class11_config.py     # BIEK config
-│   │   └── class12_config.py     # BIEK config
-│   └── utils/
-│       ├── api_handler.py        # fetch_result, stream_results, filter_results
-│       └── validators.py         # Input validation
+│   │   ├── __init__.py           # Dynamic config loader (get_class_config)
+│   │   └── class{9,10,11,12}_config.py  # Per-class: API type, marks, faculty, etc.
+│   ├── utils/
+│   │   ├── api_handler.py        # fetch_result, stream_results (ThreadPoolExecutor), filter_results
+│   │   └── validators.py         # Roll range, search query, year, class validation
+│   └── migrations/
+│       └── 001_site_config.sql   # SQLite schema for site_config table
 │
 ├── frontend/                     # Next.js 16 frontend
 │   ├── app/
-│   │   ├── layout.tsx            # Root layout (Navbar, Footer, BackToTop, SEO)
-│   │   ├── page.tsx              # Homepage (hero, about, class cards, how-it-works, FAQ)
+│   │   ├── layout.tsx            # Root layout (Navbar, Footer, BackToTop, PwaProvider, SEO)
+│   │   ├── (main)/page.tsx       # Homepage (hero, about, class cards, how-it-works, FAQ)
 │   │   ├── globals.css           # Tailwind CSS v4 + neobrutalism theme
-│   │   ├── error.tsx
-│   │   ├── not-found.tsx
-│   │   ├── sitemap.ts
-│   │   ├── class{9,10,11,12}/page.tsx  # Per-class result finder pages
-│   │   └── history/page.tsx      # Search history + cache stats
+│   │   ├── error.tsx             # Global error boundary
+│   │   ├── not-found.tsx         # 404 page
+│   │   ├── sitemap.ts            # XML sitemap
+│   │   ├── manifest.ts           # PWA manifest
+│   │   ├── actions.ts            # Server actions (push notifications, DB queries)
+│   │   ├── middleware.ts         # Admin auth middleware
+│   │   ├── class{9,10,11,12}/    # Per-class result finder pages
+│   │   ├── history/              # Search history + cache stats viewer
+│   │   └── admin/                # Admin panel (dashboard, subscribers, notifications, activity, gazettes, announcements)
 │   ├── components/
-│   │   ├── Navbar.tsx            # Fixed top nav with mobile drawer
-│   │   ├── Footer.tsx            # Footer with links, board URLs, install branding
-│   │   ├── InstallPrompt.tsx     # Footer install banner (logo + Install button)
+│   │   ├── Navbar.tsx            # Fixed top nav, mobile drawer, animated marquee
+│   │   ├── Footer.tsx            # Footer with links, board URLs, push manager
+│   │   ├── InstallPrompt.tsx     # Footer install branding (logo + Install button)
 │   │   ├── InstallDrawer.tsx     # Bottom drawer install prompt (5s delay)
+│   │   ├── UpdatePrompt.tsx      # PWA service worker update toast
+│   │   ├── PushNotificationManager.tsx  # Subscribe/unsubscribe push
 │   │   ├── BackToTop.tsx         # Scroll-to-top button
 │   │   ├── ResultFinder.tsx      # Core search form + SSE consumer + cache
 │   │   ├── ResultsTable.tsx      # Sortable table with PDF export
-│   │   ├── IndividualResultCard.tsx  # Result card with export, sharing
+│   │   ├── IndividualResultCard.tsx  # Result card with grade, export, sharing
 │   │   ├── PdfTipDialog.tsx      # Reusable PDF tip dialog
 │   │   ├── JsonLd.tsx            # JSON-LD structured data
-│   │   └── ui/                   # Radix-based UI primitives
-│   └── lib/
-│       ├── config.ts             # Site config (hardcoded defaults)
-│       ├── api.ts                # SSE consumer + API client
-│       ├── cache.ts              # localStorage caching + search history
-│       ├── types.ts              # Shared TypeScript types
-│       ├── utils.ts              # normalizeResult, calcPercentage, etc.
-│       └── icons.tsx             # Lucide icon registry + brand icons
+│   │   ├── AppSidebar.tsx        # Admin sidebar navigation
+│   │   ├── Container.tsx         # Admin layout container
+│   │   └── ui/                   # 26 Radix-based UI primitives
+│   ├── lib/
+│   │   ├── config.ts             # Site config (hardcoded defaults)
+│   │   ├── api.ts                # SSE consumer + getResultTypes
+│   │   ├── cache.ts              # localStorage caching (roll, range, query) + search history
+│   │   ├── types.ts              # Shared TypeScript types
+│   │   ├── utils.ts              # cn, normalizeResult, calcPercentage
+│   │   ├── icons.tsx             # Lucide icon registry + brand SVG icons
+│   │   ├── pwa.tsx               # PWA context provider
+│   │   ├── notifications.ts      # Push subscription helper
+│   │   └── site-config.ts        # Static site config (year bounds, restrictions)
+│   └── public/
+│       └── sw.js                 # Service worker (push events, caching)
 │
 ├── .gitignore
+├── components.json               # shadcn/ui reference (do NOT run shadcn add)
 ├── AGENTS.md                     # Agent instructions
 └── README.md
 ```
@@ -195,11 +207,31 @@ Override with `NEXT_PUBLIC_API_BASE` in `frontend/.env.local`.
 
 ### Environment Variables
 
+#### Frontend (`frontend/.env.local`)
+
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `NEXT_PUBLIC_API_BASE` | `http://localhost:8000/api` | Backend API URL |
 | `NEXT_PUBLIC_BASE_URL` | `https://resultsahulat.vercel.app` | Site URL for SEO |
 | `NEXT_PUBLIC_FEEDBACK_URL` | Google Form link | Feedback form URL |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | — | Web Push VAPID public key |
+| `DATABASE_URL` | — | PostgreSQL connection string (Neon) |
+| `ADMIN_USERNAME` | — | Admin login username (auto-seeded) |
+| `ADMIN_PASSWORD` | — | Admin login password (delete after first login) |
+| `ADMIN_API_KEY` | — | Server-side auth for push dispatch |
+| `VAPID_PRIVATE_KEY` | — | Web Push VAPID private key |
+| `VAPID_SUBJECT` | `mailto:ausafdev@gmail.com` | VAPID contact email |
+
+#### Backend (`backend/.env`)
+
+| Variable | Description |
+|----------|-------------|
+| `BSEK_API_TYPE` | `bsek` — board identifier |
+| `BSEK_PASSWORD` | API password for BSEK board |
+| `BSEK_API_URL` | BSEK endpoint URL |
+| `BIEK_API_TYPE` | `biek` — board identifier |
+| `BIEK_ADMIN` | Admin key for BIEK API |
+| `BIEK_API_URL` | BIEK endpoint URL |
 
 ---
 
@@ -222,7 +254,7 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 
 ### Database Schema
 
-Run `scripts/schema.sql` in your Neon SQL editor to create the required tables:
+The backend includes a migration at `backend/migrations/001_site_config.sql` for the site_config table. For admin features (push notifications, auth), run the following in your Neon SQL editor:
 
 - `push_subscriptions` — stores Web Push subscription endpoints with status tracking
 - `notification_log` — history of sent notifications with sent/failed/cleaned counts

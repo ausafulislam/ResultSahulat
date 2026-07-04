@@ -376,6 +376,20 @@ export async function getMarqueeTexts(): Promise<string[]> {
   }
 }
 
+export async function getMarqueeStyle(): Promise<string> {
+  try {
+    const client = await getPool().connect();
+    const result = await client.query(
+      "SELECT value FROM site_config WHERE key = 'marquee_style'"
+    );
+    client.release();
+    if (result.rows.length === 0) return 'scroll';
+    return result.rows[0].value as string;
+  } catch {
+    return 'scroll';
+  }
+}
+
 export async function updateMarqueeTexts(texts: string[]) {
   try {
     const client = await getPool().connect();
@@ -395,24 +409,14 @@ export async function updateMarqueeTexts(texts: string[]) {
       actClient.release();
     } catch { /* ignore */ }
 
+    if (process.env.VERCEL_DEPLOY_HOOK_URL) {
+      fetch(process.env.VERCEL_DEPLOY_HOOK_URL, { method: 'POST' }).catch(() => {});
+    }
+
     return { success: true };
   } catch (error) {
     console.error('Failed to update marquee texts:', error);
     return { success: false, error: 'Failed to update marquee texts' };
-  }
-}
-
-export async function getMarqueeStyle(): Promise<string> {
-  try {
-    const client = await getPool().connect();
-    const result = await client.query(
-      "SELECT value FROM site_config WHERE key = 'marquee_style'"
-    );
-    client.release();
-    if (result.rows.length === 0) return 'scroll';
-    return result.rows[0].value as string;
-  } catch {
-    return 'scroll';
   }
 }
 
@@ -460,6 +464,10 @@ export async function saveResultPdfs(pdfs: GazetteEntry[]) {
       actClient.release();
     } catch { /* ignore */ }
 
+    if (process.env.VERCEL_DEPLOY_HOOK_URL) {
+      fetch(process.env.VERCEL_DEPLOY_HOOK_URL, { method: 'POST' }).catch(() => {});
+    }
+
     return { success: true };
   } catch (error) {
     console.error('Failed to save result PDFs:', error);
@@ -486,10 +494,33 @@ export async function updateMarqueeStyle(style: string) {
       actClient.release();
     } catch { /* ignore */ }
 
+    if (process.env.VERCEL_DEPLOY_HOOK_URL) {
+      fetch(process.env.VERCEL_DEPLOY_HOOK_URL, { method: 'POST' }).catch(() => {});
+    }
+
     return { success: true };
   } catch (error) {
     console.error('Failed to update marquee style:', error);
+
     return { success: false, error: 'Failed to update marquee style' };
   }
 }
 
+// ───────── Vercel Deploy Hook ─────────
+
+export async function triggerDeployHook() {
+  const hook = process.env.VERCEL_DEPLOY_HOOK_URL;
+  if (!hook) {
+    return { success: false, error: 'VERCEL_DEPLOY_HOOK_URL not configured' };
+  }
+
+  try {
+    const res = await fetch(hook, { method: 'POST' });
+    if (!res.ok) {
+      return { success: false, error: `Hook returned ${res.status}` };
+    }
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: 'Failed to trigger deploy hook' };
+  }
+}

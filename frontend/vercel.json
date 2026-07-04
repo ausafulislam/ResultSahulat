@@ -9,7 +9,7 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, s-maxage=300, stale-while-revalidate=60" }
+        { "key": "Cache-Control", "value": "public, s-maxage=86400, stale-while-revalidate=600" }
       ]
     }
   ],

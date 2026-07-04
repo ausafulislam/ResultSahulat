@@ -7,27 +7,16 @@ import { usePathname } from 'next/navigation';
 import Marquee from 'react-fast-marquee';
 import Icon from '@/lib/icons';
 import { siteConfig } from '@/lib/site-config';
-import { getMarqueeTexts, getMarqueeStyle } from '@/app/actions';
 
-export default function Navbar() {
+
+export default function Navbar({ announcements, animStyle }: { announcements: string[]; animStyle: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [hash, setHash] = useState(() => typeof window !== 'undefined' ? window.location.hash : '');
-  const [announcements, setAnnouncements] = useState<string[] | null>(null);
-  const [animStyle, setAnimStyle] = useState('scroll');
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pathname = usePathname();
 
-  useEffect(() => {
-    getMarqueeTexts().then((texts) => {
-      if (texts && texts.length > 0) setAnnouncements(texts);
-    }).catch(() => {});
-    getMarqueeStyle().then((style) => {
-      if (style) setAnimStyle(style);
-    }).catch(() => {});
-  }, []);
-
-  const items = announcements ?? siteConfig.announcements;
+  const items = announcements.length > 0 ? announcements : siteConfig.announcements;
   const cycleStyles = ['fade', 'blink', 'typewriter', 'slide', 'glow'];
   const animRef = useRef(animStyle);
   animRef.current = animStyle;
@@ -176,7 +165,7 @@ export default function Navbar() {
           onClick={() => { closeMenu(); setHash(''); if (pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' }); }}
           className="flex items-center gap-2 text-xl sm:text-2xl font-heading text-main no-underline z-50"
         >
-          <Image src="/logo.svg" alt="ResultSahulat - BSEK & BIEK Board Result Finder" width="32" height="32" className="h-8 sm:h-9 w-auto rounded-base border-2 border-border" />
+          <Image src="/logo.svg" alt="ResultSahulat - BSEK & BIEK Board Result Finder" width="32" height="32" priority className="h-8 sm:h-9 w-auto rounded-base border-2 border-border" />
           <span className="text-foreground">Result<span className="text-main">Sahulat</span></span>
         </Link>
 
