@@ -23,6 +23,14 @@ const jsonLdWebSite = {
   name: "ResultSahulat",
   url: baseUrl,
   description: "Board exam result finder for BSEK and BIEK students across Karachi.",
+  potentialAction: {
+    "@type": "SearchAction",
+    target: {
+      "@type": "EntryPoint",
+      urlTemplate: `${baseUrl}/class9?name={search_term_string}`,
+    },
+    "query-input": "required name=search_term_string",
+  },
 };
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {

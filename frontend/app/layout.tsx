@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   authors: [{ name: "ResultSahulat" }],
   creator: "ResultSahulat",
   publisher: "ResultSahulat",
-  formatDetection: { telephone: false },
+
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || "https://resultsahulat.vercel.app"),
   alternates: {
     canonical: process.env.NEXT_PUBLIC_BASE_URL || "https://resultsahulat.vercel.app",

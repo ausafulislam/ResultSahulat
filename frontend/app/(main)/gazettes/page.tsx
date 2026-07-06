@@ -5,16 +5,16 @@ import Icon from '@/lib/icons';
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://resultsahulat.vercel.app';
 
 export const metadata: Metadata = {
-    title: 'Official Gazettes - BSEK & BIEK Board Gazette PDFs',
+  title: 'Official Gazettes - BSEK & BIEK Board Gazette PDFs',
   description:
     'Download official gazette PDFs published by BSEK (Karachi Board) and BIEK (Intermediate Board). Access SSC and HSC examination gazettes for Classes 9, 10, 11, and 12.',
   alternates: {
     canonical: `${baseUrl}/gazettes`,
   },
   openGraph: {
-  title: 'Official Gazettes - BSEK & BIEK Board Gazette PDFs',
+    title: 'Official Gazettes - BSEK & BIEK Board Gazette PDFs',
     description:
-      'Download official gazette PDFs published by BSEK and BIEK. Access SSC and HSC examination gazettes for all classes.',
+      'Download official gazette PDFs published by BSEK (Karachi Board) and BIEK (Intermediate Board). Access SSC and HSC examination gazettes for Classes 9, 10, 11, and 12.',
     url: `${baseUrl}/gazettes`,
   },
 };
