@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
@@ -5,6 +6,12 @@ import InstallDrawer from "@/components/InstallDrawer";
 import UpdatePrompt from "@/components/UpdatePrompt";
 import JsonLd from "@/components/JsonLd";
 import { getMarqueeTexts, getMarqueeStyle } from '@/app/actions';
+
+export const metadata: Metadata = {
+  other: {
+    monetag: "b0d8c9f124a277da522f4d8e576697a3",
+  },
+};
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://resultsahulat.vercel.app";
 
